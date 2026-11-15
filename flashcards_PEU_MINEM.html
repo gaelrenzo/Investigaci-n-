@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flashcards PEU MINEM</title>
+<style>
+:root{
+  --bg:#f4f6fa;--card:#ffffff;--ink:#1b2333;--muted:#5d677a;--line:#dde2ec;
+  --accent:#1f5fbf;--accent-soft:#e6eefb;--ok:#1d8a4e;--ok-soft:#e3f4ea;--bad:#c0392b;--bad-soft:#fbe7e4;
+  --m1:#1f5fbf;--m2:#1d8a4e;--m3:#c77a00;--m4:#7a3fb8;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11151d;--card:#1a202b;--ink:#e7ebf3;--muted:#9aa4b6;--line:#2c3443;
+  --accent:#6ea0ff;--accent-soft:#1f2b42;--ok:#4cc483;--ok-soft:#173226;--bad:#ff7a6b;--bad-soft:#3a1e1b;
+  --m1:#6ea0ff;--m2:#4cc483;--m3:#f0a830;--m4:#b88cf0;
+}}
+:root[data-theme="dark"]{
+  --bg:#11151d;--card:#1a202b;--ink:#e7ebf3;--muted:#9aa4b6;--line:#2c3443;
+  --accent:#6ea0ff;--accent-soft:#1f2b42;--ok:#4cc483;--ok-soft:#173226;--bad:#ff7a6b;--bad-soft:#3a1e1b;
+  --m1:#6ea0ff;--m2:#4cc483;--m3:#f0a830;--m4:#b88cf0;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{max-width:900px;margin:0 auto;padding:20px 16px 8px}
+h1{font-size:1.35rem;margin:0 0 2px}
+.sub{color:var(--muted);font-size:.9rem;margin:0}
+main{max-width:900px;margin:0 auto;padding:0 16px 40px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.tabs button,.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:999px;cursor:pointer;font:inherit;font-size:.92rem}
+.tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+select{font:inherit;font-size:.92rem;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.flash{min-height:260px;display:flex;flex-direction:column;justify-content:center;cursor:pointer;user-select:none}
+.tag{display:inline-block;font-size:.75rem;font-weight:600;padding:2px 9px;border-radius:999px;color:#fff;margin-bottom:10px}
+.t1{background:var(--m1)}.t2{background:var(--m2)}.t3{background:var(--m3)}.t4{background:var(--m4)}
+.q{font-size:1.15rem;font-weight:600;margin:0 0 6px}
+.hint{color:var(--muted);font-size:.85rem;margin-top:14px}
+.ans{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--ok-soft)}
+.ans b{color:var(--ok)}
+.exp{color:var(--muted);margin-top:8px;font-size:.95rem}
+.opts{display:grid;gap:8px;margin-top:12px}
+.opt{text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:11px 14px;border-radius:12px;cursor:pointer;font:inherit}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.opt:disabled{cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-top:14px}
+.prog{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 4px}
+.prog i{display:block;height:100%;background:var(--accent);width:0}
+.small{font-size:.85rem;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.stat .n{font-size:1.6rem;font-weight:700}
+.day{border-left:4px solid var(--accent);padding:10px 14px;background:var(--card);border-radius:0 12px 12px 0;margin-bottom:10px;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.day h3{margin:0 0 4px;font-size:1rem}
+.day p{margin:0;color:var(--muted);font-size:.92rem}
+.hidden{display:none}
+.res{font-size:1.1rem;font-weight:600}
+kbd{border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:.8rem;background:var(--bg)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Flashcards · Examen de Admisión PEU MINEM</h1>
+  <p class="sub">Gestión Integral e Innovación del Sector Eléctrico — 4 módulos, preguntas tipo examen con explicación.</p>
+</header>
+<main>
+  <nav class="tabs" id="tabs">
+    <button data-v="plan" class="on">Plan 7 días</button>
+    <button data-v="flash">Flashcards</button>
+    <button data-v="quiz">Práctica</button>
+    <button data-v="exam">Simulacro</button>
+    <button data-v="stats">Progreso</button>
+  </nav>
+
+  <section id="v-plan">
+    <div class="grid" id="sumMods" style="margin-bottom:14px"></div>
+    <div id="planList"></div>
+    <p class="small">Método: cada día haz primero <b>Flashcards</b> (lee, intenta responder en voz alta, voltea), luego <b>Práctica</b> del mismo módulo. Marca «No la sé» las que fallas: el modo «Solo pendientes» te las repite hasta dominarlas. Atajos: <kbd>Espacio</kbd> voltear, <kbd>→</kbd> siguiente, <kbd>1</kbd>–<kbd>4</kbd> elegir opción.</p>
+  </section>
+
+  <section id="v-flash" class="hidden">
+    <div class="bar">
+      <select id="fMod"></select>
+      <select id="fSet"><option value="all">Todas</option><option value="pend">Solo pendientes / falladas</option></select>
+      <button class="btn" id="fShuffle">Mezclar</button>
+    </div>
+    <div class="prog"><i id="fProg"></i></div>
+    <div class="small" id="fCount"></div>
+    <div class="panel flash" id="fCard"></div>
+    <div class="row">
+      <button class="btn" id="fPrev">← Anterior</button>
+      <span>
+        <button class="btn" id="fNo">No la sé</button>
+        <button class="btn primary" id="fYes">La sé ✓</button>
+      </span>
+    </div>
+  </section>
+
+  <section id="v-quiz" class="hidden">
+    <div class="bar">
+      <select id="qMod"></select>
+      <select id="qSet"><option value="all">Todas</option><option value="pend">Solo pendientes / falladas</option></select>
+      <button class="btn" id="qRestart">Reiniciar</button>
+    </div>
+    <div class="prog"><i id="qProg"></i></div>
+    <div class="small" id="qCount"></div>
+    <div class="panel" id="qCard"></div>
+  </section>
+
+  <section id="v-exam" class="hidden">
+    <div class="panel" id="eIntro">
+      <p class="q">Simulacro de examen</p>
+      <p>Preguntas aleatorias de los 4 módulos, proporcionales al temario. No ves la respuesta hasta terminar.</p>
+      <div class="bar">
+        <select id="eN"><option>20</option><option selected>40</option><option>60</option><option>100</option></select>
+        <select id="eT"><option value="0">Sin tiempo</option><option value="60" selected>1 min / pregunta</option><option value="45">45 s / pregunta</option></select>
+        <button class="btn primary" id="eStart">Empezar</button>
+      </div>
+    </div>
+    <div id="eRun" class="hidden">
+      <div class="row" style="margin-top:0"><span class="small" id="eCount"></span><span class="res" id="eTimer"></span></div>
+      <div class="prog"><i id="eProg"></i></div>
+      <div class="panel" id="eCard"></div>
+    </div>
+    <div id="eRes" class="hidden"></div>
+  </section>
+
+  <section id="v-stats" class="hidden">
+    <div class="grid" id="statGrid"></div>
+    <p class="small" style="margin-top:14px">El progreso se guarda en este navegador. <button class="btn" id="reset">Borrar progreso</button></p>
+  </section>
+</main>
+
+<script>
+const MODS={1:"M1 · Marco institucional",2:"M2 · Gestión pública y ambiental",3:"M3 · Transición energética",4:"M4 · Ingeniería eléctrica"};
+// {m: módulo, q: pregunta, o: opciones, a: índice correcto, e: explicación}
+const D=[
+// ===================== MÓDULO 1 =====================
+{m:1,q:"¿Qué significa la sigla SEIN?",o:["Sistema Eléctrico Integrado Nacional","Sistema Eléctrico Interconectado Nacional","Servicio Eléctrico Interconectado Nacional","Sistema Energético Interconectado Nacional"],a:1,e:"El SEIN es el conjunto de instalaciones de generación y transmisión interconectadas que abastece la mayor parte de la demanda del país; su operación la coordina el COES."},
+{m:1,q:"¿Cuál es la frecuencia nominal del SEIN?",o:["50 Hz","55 Hz","60 Hz","400 Hz"],a:2,e:"El Perú opera a 60 Hz, igual que gran parte de América."},
+{m:1,q:"Según la Ley de Concesiones Eléctricas, las actividades del sector eléctrico son:",o:["Generación, transmisión, distribución y comercialización","Producción, transporte y venta","Generación, despacho y facturación","Generación, regulación y fiscalización"],a:0,e:"La cadena de valor que reconoce el marco legal: generación, transmisión, distribución y comercialización de energía eléctrica."},
+{m:1,q:"¿Qué es un «sistema aislado»?",o:["Una subestación sin protección","Un sistema eléctrico no conectado al SEIN que abastece una zona con su propia generación","Una red de baja tensión dentro del SEIN","Un usuario libre sin contrato"],a:1,e:"Son sistemas que operan de forma independiente al SEIN, típicamente con generación térmica (diésel/residual) o pequeñas hidros; el caso más conocido es Iquitos."},
+{m:1,q:"¿Cuál de estas ciudades importantes se abastece mediante un sistema aislado (no conectado al SEIN)?",o:["Arequipa","Cusco","Iquitos","Piura"],a:2,e:"Iquitos se abastece con generación térmica local; su interconexión al SEIN es un proyecto pendiente."},
+{m:1,q:"La Ley de Concesiones Eléctricas es el:",o:["Decreto Legislativo N.º 1002","Decreto Ley N.º 25844","Ley N.º 28832","Ley N.º 27345"],a:1,e:"Decreto Ley N.º 25844 (1992). Liberalizó el sector, separó actividades y creó el esquema de concesiones y tarifas reguladas."},
+{m:1,q:"El Reglamento de la Ley de Concesiones Eléctricas fue aprobado por:",o:["D.S. N.º 009-93-EM","D.S. N.º 020-97-EM","D.S. N.º 014-2019-EM","D.S. N.º 022-2020-EM"],a:0,e:"D.S. N.º 009-93-EM. El D.S. 020-97-EM es la NTCSE y el D.S. 014-2019-EM es el reglamento ambiental eléctrico."},
+{m:1,q:"¿En qué año se promulgó la Ley N.º 28832?",o:["1992","2000","2006","2008"],a:2,e:"Julio de 2006. Ley para Asegurar el Desarrollo Eficiente de la Generación Eléctrica."},
+{m:1,q:"Uno de los objetivos centrales de la Ley N.º 28832 es:",o:["Privatizar las distribuidoras","Asegurar suficiencia de generación eficiente y reducir la exposición a la volatilidad de precios","Crear el OSINERGMIN","Regular el uso de hidrocarburos"],a:1,e:"Busca suficiencia de generación, reducir la volatilidad de precios y el riesgo de racionamiento, y asegurar tarifas eficientes mediante licitaciones."},
+{m:1,q:"Las licitaciones de suministro de la Ley 28832 permiten contratos de hasta:",o:["5 años","10 años","20 años","30 años"],a:2,e:"Contratos de largo plazo de hasta 20 años, convocados por las distribuidoras con una anticipación mínima de 3 años."},
+{m:1,q:"¿Con qué anticipación mínima deben convocarse las licitaciones de largo plazo (Ley 28832)?",o:["6 meses","1 año","3 años","10 años"],a:2,e:"Mínimo 3 años de anticipación, lo que da tiempo para construir nueva generación."},
+{m:1,q:"La Ley 28832 clasificó la transmisión en:",o:["Principal y Secundaria","Sistema Garantizado (SGT) y Sistema Complementario (SCT)","Troncal y Zonal","Nacional y Regional"],a:1,e:"Las instalaciones nuevas son SGT (del Plan de Transmisión, licitadas) o SCT. «Principal/Secundario» era la clasificación original de la LCE."},
+{m:1,q:"¿Quién elabora la propuesta del Plan de Transmisión?",o:["OSINERGMIN","El COES","ProInversión","Los gobiernos regionales"],a:1,e:"El COES lo propone; el MINEM lo aprueba previa opinión de OSINERGMIN. Horizonte de 10 años, actualización cada 2 años."},
+{m:1,q:"¿Quién aprueba el Plan de Transmisión?",o:["El COES","El MINEM, previa opinión de OSINERGMIN","El MEF","El Congreso"],a:1,e:"El MINEM aprueba el Plan; las obras del SGT se adjudican generalmente vía ProInversión."},
+{m:1,q:"El horizonte del Plan de Transmisión es:",o:["2 años","5 años","10 años","25 años"],a:2,e:"Horizonte de 10 años, actualizado cada 2 años."},
+{m:1,q:"¿Cuál es la naturaleza jurídica del COES?",o:["Organismo público ejecutor del MINEM","Empresa estatal de derecho privado","Entidad privada sin fines de lucro con personería de derecho público","Dirección general del OSINERGMIN"],a:2,e:"Así lo define la Ley 28832. Lo integran agentes del SEIN: generadores, transmisores, distribuidores y usuarios libres."},
+{m:1,q:"Función principal del COES:",o:["Fijar las tarifas eléctricas","Coordinar la operación del SEIN al mínimo costo, preservando la seguridad y el mejor aprovechamiento de los recursos","Otorgar concesiones","Fiscalizar el cumplimiento ambiental"],a:1,e:"También administra el Mercado de Corto Plazo, calcula costos marginales y propone el Plan de Transmisión."},
+{m:1,q:"¿Quiénes integran el COES?",o:["Solo generadores","Generadores, transmisores, distribuidores y usuarios libres","MINEM y OSINERGMIN","Gobiernos regionales"],a:1,e:"Los agentes del SEIN según la Ley 28832."},
+{m:1,q:"¿Qué entidad fija las tarifas reguladas de electricidad?",o:["MINEM","COES","OSINERGMIN","INDECOPI"],a:2,e:"OSINERGMIN, a través de su Gerencia de Regulación de Tarifas (GRT): tarifas en barra, peajes de transmisión, VAD, etc."},
+{m:1,q:"Las Tarifas en Barra se fijan:",o:["Cada mes","Anualmente","Cada 4 años","Cada 10 años"],a:1,e:"Anualmente (con vigencia desde mayo), con reajustes por fórmulas de actualización."},
+{m:1,q:"El Valor Agregado de Distribución (VAD) se fija cada:",o:["1 año","2 años","4 años","8 años"],a:2,e:"Cada 4 años, con base en una empresa modelo eficiente por sector típico."},
+{m:1,q:"El VAD considera, entre otros:",o:["Costo del combustible de generación","Costos asociados al usuario, pérdidas estándar y costos estándar de inversión, operación y mantenimiento","El precio del gas natural de Camisea","El costo marginal de corto plazo"],a:1,e:"El VAD remunera la actividad de distribución con criterios de eficiencia (empresa modelo)."},
+{m:1,q:"Rol del MINEM en el subsector electricidad:",o:["Operar el sistema en tiempo real","Ente rector: formula políticas y normas, y otorga concesiones y autorizaciones","Fijar tarifas","Resolver reclamos de usuarios en última instancia"],a:1,e:"El MINEM, vía el Viceministerio de Electricidad y la DGE, formula políticas, dicta normas y otorga títulos habilitantes."},
+{m:1,q:"Un usuario con máxima demanda mayor a 2 500 kW es:",o:["Usuario regulado obligatoriamente","Usuario libre","Usuario que puede elegir","Usuario rural"],a:1,e:"Reglamento de Usuarios Libres: <200 kW regulado; entre 200 y 2 500 kW puede elegir; >2 500 kW es libre."},
+{m:1,q:"Un usuario con demanda entre 200 kW y 2 500 kW:",o:["Siempre es libre","Siempre es regulado","Puede elegir ser libre o regulado","No puede conectarse al SEIN"],a:2,e:"Tiene derecho de opción entre ambos regímenes."},
+{m:1,q:"En el Mercado de Corto Plazo, la energía se valoriza al:",o:["Precio en barra","Costo marginal de corto plazo","Precio de licitación","Costo medio contable"],a:1,e:"El COES calcula el costo marginal (costo de abastecer una unidad adicional de demanda) para valorizar transferencias."},
+{m:1,q:"El despacho económico del SEIN se realiza principalmente:",o:["Por orden alfabético de empresas","Por orden de mérito según costos variables de las unidades","Según la antigüedad de las centrales","Por sorteo"],a:1,e:"Se despacha primero lo más barato (costo variable menor) respetando restricciones técnicas y de seguridad."},
+{m:1,q:"El precio básico de potencia se determina a partir de:",o:["El costo de una central hidroeléctrica grande","La anualidad de inversión y costos fijos de la unidad de punta más económica (típicamente turbina a gas)","El precio del diésel","El VAD"],a:1,e:"La unidad de punta eficiente define el costo de proveer capacidad."},
+{m:1,q:"Según la LCE, requiere concesión definitiva la generación:",o:["Termoeléctrica mayor a 500 kW","Hidroeléctrica con potencia instalada mayor a 500 kW","Cualquier generación menor a 500 kW","Solo nuclear"],a:1,e:"Hidroeléctricas y RER > 500 kW requieren concesión definitiva; las termoeléctricas > 500 kW requieren autorización."},
+{m:1,q:"Una central termoeléctrica de 50 MW requiere:",o:["Concesión temporal","Concesión definitiva","Autorización","Ningún título"],a:2,e:"La generación termoeléctrica con potencia mayor a 500 kW requiere autorización (art. 4 LCE)."},
+{m:1,q:"La transmisión requiere concesión definitiva cuando:",o:["Supera los 10 km","Sus instalaciones afectan bienes del Estado y/o requieren imposición de servidumbre","Es de propiedad estatal","Siempre, sin excepción"],a:1,e:"Criterio del art. 3 de la LCE."},
+{m:1,q:"La distribución requiere concesión definitiva cuando:",o:["Es servicio público con demanda mayor a 500 kW","Atiende solo usuarios libres","Supera los 10 000 clientes","Es rural"],a:0,e:"Distribución para servicio público de electricidad con demanda superior a 500 kW."},
+{m:1,q:"La concesión temporal sirve para:",o:["Operar comercialmente una central","Realizar estudios de factibilidad de proyectos de generación o transmisión","Vender energía a usuarios regulados","Importar energía"],a:1,e:"Permite hacer estudios y otorga derecho a solicitar servidumbre temporal. Plazo máximo de 2 años (con prórroga excepcional)."},
+{m:1,q:"El plazo de una concesión definitiva es:",o:["5 años","20 años","30 años renovables","Indefinido"],a:3,e:"La concesión definitiva es por plazo indefinido, aunque puede caducar por incumplimientos."},
+{m:1,q:"¿Con qué tipo de norma se otorga la concesión definitiva de alcance nacional?",o:["Resolución Ministerial / Resolución Suprema según el caso, emitida por el MINEM","Ordenanza municipal","Resolución de OSINERGMIN","Ley del Congreso"],a:0,e:"Las otorga el MINEM (la DGE tramita); el contrato de concesión se suscribe con el Estado. Las servidumbres se imponen por Resolución Ministerial."},
+{m:1,q:"La servidumbre de electroducto permite:",o:["Instalar líneas aéreas o subterráneas sobre predios de terceros","Captar agua para centrales","Construir oficinas","Expropiar sin compensación"],a:0,e:"Es la servidumbre típica para líneas eléctricas; el propietario del predio tiene derecho a compensación/indemnización."},
+{m:1,q:"El propietario de un predio gravado con servidumbre eléctrica tiene derecho a:",o:["Nada","Una indemnización/compensación justipreciada","Acciones de la empresa","Electricidad gratuita de por vida"],a:1,e:"La LCE reconoce el pago de compensación por el uso del bien y, en su caso, indemnización por perjuicios."},
+{m:1,q:"¿Qué dirección del MINEM tramita concesiones y autorizaciones eléctricas?",o:["DGER","DGEE","DGE","DGAAE"],a:2,e:"La Dirección General de Electricidad (DGE): títulos habilitantes, normativa técnica y promoción de la actividad eléctrica."},
+{m:1,q:"La Dirección General de Electrificación Rural (DGER) se encarga de:",o:["Fijar tarifas rurales","Planificar y ejecutar la electrificación rural, incluido el PNER","Evaluar EIA","Operar el SEIN"],a:1,e:"Elabora el Plan Nacional de Electrificación Rural y ejecuta/gestiona proyectos en zonas rurales, aisladas y de frontera."},
+{m:1,q:"La Dirección General de Eficiencia Energética (DGEE) se encarga de:",o:["Otorgar concesiones de distribución","Proponer y promover políticas de eficiencia energética, energías renovables y planeamiento energético","Fiscalizar ambientalmente","Fijar el VAD"],a:1,e:"Conduce lineamientos de uso eficiente de la energía (Ley 27345), etiquetado, planeamiento y promoción de energías limpias."},
+{m:1,q:"La Dirección General de Asuntos Ambientales de Electricidad (DGAAE) se encarga de:",o:["Evaluar y aprobar instrumentos de gestión ambiental de actividades eléctricas de su competencia","Fiscalizar y sancionar ambientalmente","Fijar tarifas","Dar concesiones mineras"],a:0,e:"Evalúa IGA (DIA, EIA-sd, instrumentos complementarios) y conduce la participación ciudadana. La fiscalización ambiental es del OEFA; los EIA-d los evalúa el SENACE."},
+{m:1,q:"¿Qué entidad realiza la fiscalización AMBIENTAL de las actividades eléctricas?",o:["OSINERGMIN","OEFA","DGAAE","COES"],a:1,e:"El OEFA (Ley 29325, SINEFA). OSINERGMIN supervisa aspectos técnicos, de seguridad y comerciales."},
+{m:1,q:"¿Qué entidad evalúa los Estudios de Impacto Ambiental detallados (EIA-d) de proyectos eléctricos?",o:["DGAAE","SENACE","OEFA","Municipalidad"],a:1,e:"Desde la transferencia de funciones, el SENACE evalúa los EIA-d del subsector electricidad."},
+{m:1,q:"El Viceministerio de Electricidad depende de:",o:["OSINERGMIN","El Despacho Ministerial del MINEM","La PCM directamente","El COES"],a:1,e:"El VME es parte de la Alta Dirección del MINEM y de él dependen DGE, DGER, DGEE y DGAAE."},
+{m:1,q:"El FOSE (Ley 27510) es:",o:["Un fondo de inversión en transmisión","Un subsidio cruzado que reduce la tarifa a usuarios residenciales de bajo consumo (hasta 100 kWh/mes)","Un impuesto a generadores","Un fondo de gas natural"],a:1,e:"Fondo de Compensación Social Eléctrica: lo financian usuarios con consumo mayor a 100 kWh/mes."},
+{m:1,q:"El FISE (Ley 29852) está orientado principalmente a:",o:["Subsidiar el GLP para población vulnerable y masificar el gas natural, entre otros fines energéticos","Financiar el COES","Pagar servidumbres","Construir centrales nucleares"],a:0,e:"Fondo de Inclusión Social Energético; también puede financiar electrificación y acceso a energía."},
+{m:1,q:"La Ley N.º 26876 (antimonopolio y antioligopolio del sector eléctrico) establece:",o:["Control previo de concentraciones verticales y horizontales en el sector eléctrico","Tarifas sociales","Electrificación rural","Eficiencia energética"],a:0,e:"Las concentraciones por encima de ciertos umbrales requieren autorización previa (control a cargo del INDECOPI)."},
+{m:1,q:"La NTCSE (Norma Técnica de Calidad de los Servicios Eléctricos) fue aprobada por:",o:["D.S. N.º 020-97-EM","D.S. N.º 009-93-EM","Ley 28749","D.L. 1002"],a:0,e:"Regula calidad de producto (tensión, frecuencia, perturbaciones), suministro (interrupciones), servicio comercial y alumbrado público, con compensaciones."},
+{m:1,q:"El Código Nacional de Electricidad – Suministro vigente es de:",o:["1978","2006","2011","2023"],a:2,e:"CNE-Suministro 2011 (R.M. 214-2011-MEM/DM). El CNE-Utilización es de 2006."},
+{m:1,q:"¿Quién supervisa el cumplimiento de la NTCSE y la seguridad de instalaciones eléctricas?",o:["OEFA","OSINERGMIN","SUNAT","COES"],a:1,e:"OSINERGMIN supervisa y fiscaliza calidad, seguridad y obligaciones técnicas y comerciales de las concesionarias."},
+{m:1,q:"Las funciones de otorgar concesiones de generación entre 500 kW y 10 MW dentro de una región fueron transferidas a:",o:["Municipalidades distritales","Gobiernos regionales","OSINERGMIN","COES"],a:1,e:"Por descentralización, los GORE otorgan ciertos títulos de menor escala dentro de su circunscripción; el MINEM mantiene los de alcance nacional."},
+{m:1,q:"La caducidad de una concesión eléctrica puede declararse por:",o:["Cambio de directorio","Incumplimientos graves (no ejecutar obras en plazo, no operar, no cumplir obligaciones)","Pagar impuestos tarde una vez","Pedido de un vecino"],a:1,e:"La LCE prevé causales de caducidad; la declara el MINEM y puede intervenirse la concesión para asegurar continuidad."},
+{m:1,q:"¿Qué entidad conduce los procesos de licitación de grandes proyectos del SGT bajo encargo del MINEM?",o:["ProInversión","COES","OEFA","SENACE"],a:0,e:"ProInversión conduce los concursos de líneas del SGT y otros proyectos encargados."},
+{m:1,q:"El esquema de «peaje de transmisión» remunera:",o:["La energía consumida","El uso de las instalaciones de transmisión","El combustible","La medición"],a:1,e:"Los peajes, fijados por OSINERGMIN, cubren la anualidad de inversión y COyM de transmisión no cubiertos por ingresos tarifarios."},
+
+// ===================== MÓDULO 2 =====================
+{m:2,q:"¿Cuál es el nombre del sistema que rige la inversión pública en el Perú?",o:["SNIP","Sistema Nacional de Programación Multianual y Gestión de Inversiones (Invierte.pe)","SIAF","SEACE"],a:1,e:"Creado por el D.L. N.º 1252 (2016), reemplazó al SNIP."},
+{m:2,q:"Invierte.pe fue creado por el:",o:["D.L. N.º 1252","D.L. N.º 1002","Ley N.º 27293","D.L. N.º 1362"],a:0,e:"La Ley 27293 creó el antiguo SNIP; el D.L. 1362 regula las APP."},
+{m:2,q:"Las fases del ciclo de inversión en Invierte.pe son:",o:["Perfil, prefactibilidad, factibilidad, expediente","Programación Multianual, Formulación y Evaluación, Ejecución, Funcionamiento","Planeamiento, licitación, obra","Idea, diseño, cierre"],a:1,e:"Cuatro fases: PMI → F&E → Ejecución → Funcionamiento."},
+{m:2,q:"¿Quién es el ente rector de Invierte.pe?",o:["MINEM","Contraloría","MEF, a través de la DGPMI","PCM"],a:2,e:"La Dirección General de Programación Multianual de Inversiones del MEF."},
+{m:2,q:"La OPMI de un sector se encarga de:",o:["Ejecutar las obras","Elaborar el Programa Multianual de Inversiones y el diagnóstico de brechas","Formular expedientes técnicos","Operar la infraestructura"],a:1,e:"Oficina de Programación Multianual de Inversiones: programa, prioriza con base en brechas y hace seguimiento."},
+{m:2,q:"La Unidad Formuladora (UF) se encarga de:",o:["Formular y evaluar las fichas técnicas o estudios de preinversión y declarar la viabilidad","Ejecutar la obra","Fiscalizar ambientalmente","Licitar la obra"],a:0,e:"La UF formula, evalúa y declara viable el proyecto; la UEI elabora el expediente técnico y ejecuta."},
+{m:2,q:"La Unidad Ejecutora de Inversiones (UEI) se encarga de:",o:["Elaborar el expediente técnico y ejecutar física y financieramente la inversión","Declarar la viabilidad","Programar brechas","Aprobar el EIA"],a:0,e:"Corresponde a la fase de Ejecución."},
+{m:2,q:"¿Qué significa IOARR?",o:["Inversiones de Optimización, de Ampliación Marginal, de Rehabilitación y de Reposición","Inversión Obligatoria en Áreas Rurales","Índice de Operación y Rentabilidad","Informe de Opinión"],a:0,e:"Son inversiones que no constituyen proyecto de inversión y tienen un trámite simplificado."},
+{m:2,q:"En Invierte.pe, la priorización de inversiones se basa en:",o:["El orden de llegada","El cierre de brechas de infraestructura o acceso a servicios, medido con indicadores","El monto más alto","La preferencia política"],a:1,e:"La PMI vincula inversiones con indicadores de brecha (p. ej., % de población sin acceso a electricidad)."},
+{m:2,q:"El registro de todas las inversiones en Invierte.pe se realiza en:",o:["El Banco de Inversiones","El SEACE","El RUC","SUNARP"],a:0,e:"Banco de Inversiones del MEF."},
+{m:2,q:"¿Qué mecanismo permite a empresas privadas financiar obras públicas a cuenta de su impuesto a la renta?",o:["APP","Obras por Impuestos (Ley 29230)","FISE","Leasing"],a:1,e:"Obras por Impuestos: aplicable a proyectos de electrificación, entre otros."},
+{m:2,q:"El marco legal vigente de las Asociaciones Público Privadas (APP) es:",o:["D.L. N.º 1362","Ley 28749","D.L. 1252","Ley 25844"],a:0,e:"Ley Marco de Promoción de la Inversión Privada mediante APP y Proyectos en Activos; ProInversión es su principal promotor."},
+{m:2,q:"¿Cuál es la ley de electrificación rural?",o:["Ley N.º 28832","Ley N.º 28749 – Ley General de Electrificación Rural","Ley N.º 27345","Ley N.º 31992"],a:1,e:"Ley 28749 (2006): marco para la electrificación de zonas rurales, localidades aisladas y de frontera."},
+{m:2,q:"El objetivo de la Ley 28749 es:",o:["Promover la generación nuclear","Establecer el marco para la promoción y el desarrollo eficiente y sostenible de la electrificación de zonas rurales, aisladas y de frontera","Fijar tarifas urbanas","Regular el hidrógeno"],a:1,e:"Declara de necesidad nacional e interés público la electrificación rural."},
+{m:2,q:"¿Qué entidad elabora el Plan Nacional de Electrificación Rural (PNER)?",o:["OSINERGMIN","MINEM, a través de la DGER","COES","MEF"],a:1,e:"La DGER lo elabora y actualiza; tiene horizonte de 10 años."},
+{m:2,q:"¿Qué son los Sistemas Eléctricos Rurales (SER)?",o:["Sistemas en zonas rurales, localidades aisladas o de frontera, calificados como tales por el MINEM","Líneas de 500 kV","Subestaciones urbanas","Centrales nucleares"],a:0,e:"Pueden ser extensiones de red o sistemas autónomos (p. ej., fotovoltaicos)."},
+{m:2,q:"Entre los criterios de prioridad del PNER está:",o:["Mayor consumo per cápita","Menor coeficiente de electrificación y mayor índice de pobreza","Cercanía a Lima","Interés de un generador privado"],a:1,e:"Se prioriza donde hay menor acceso y mayor pobreza, con proyectos de menor costo por conexión."},
+{m:2,q:"Una solución típica para electrificar viviendas rurales muy dispersas es:",o:["Una línea de 500 kV","Sistemas fotovoltaicos domiciliarios","Una central de ciclo combinado","Un reactor nuclear"],a:1,e:"Programas masivos de paneles solares para zonas no conectadas y alejadas de la red."},
+{m:2,q:"Nivel de tensión de media tensión muy usado en redes rurales en el Perú:",o:["500 kV","220 kV","22,9 kV (y 13,2 kV MRT)","0,22 kV"],a:2,e:"22,9 kV trifásico y 22,9/13,2 kV con sistemas monofásicos con retorno por tierra (MRT), de bajo costo."},
+{m:2,q:"¿Qué es un sistema MRT?",o:["Monofásico con Retorno por Tierra","Media Red Trifásica","Medición Remota Total","Máquina Rotativa Térmica"],a:0,e:"Usa un solo conductor y el terreno como retorno: abarata la electrificación rural."},
+{m:2,q:"Los «esquemas concursables» en electrificación rural buscan:",o:["Adjudicar por concurso la ejecución/operación de proyectos (p. ej., subsidio mínimo) para atraer inversión privada","Elegir al ministro","Sortear clientes","Fijar el VAD"],a:0,e:"Se compite, por ejemplo, por el menor subsidio requerido o mayor número de conexiones."},
+{m:2,q:"Los proyectos de electrificación rural ejecutados por el Estado suelen ser transferidos para su operación a:",o:["El COES","Las empresas concesionarias de distribución (p. ej., Adinelsa o distribuidoras estatales)","OSINERGMIN","Los usuarios"],a:1,e:"Se transfieren a empresas de distribución para su administración, operación y mantenimiento."},
+{m:2,q:"¿Qué ley crea el Sistema Nacional de Evaluación del Impacto Ambiental (SEIA)?",o:["Ley N.º 27446","Ley N.º 28611","Ley N.º 29325","Ley N.º 29785"],a:0,e:"Ley 27446. La Ley 28611 es la Ley General del Ambiente; la 29325 crea el SINEFA (OEFA); la 29785 es de Consulta Previa."},
+{m:2,q:"El Reglamento para la Protección Ambiental en las Actividades Eléctricas vigente es el:",o:["D.S. N.º 014-2019-EM","D.S. N.º 029-94-EM","D.S. N.º 009-93-EM","D.S. N.º 022-2020-EM"],a:0,e:"Reemplazó al D.S. 029-94-EM."},
+{m:2,q:"Las categorías del SEIA según el nivel de impacto son:",o:["I: DIA; II: EIA-sd; III: EIA-d","I: EIA-d; II: DIA; III: PAMA","A, B y C","Solo EIA"],a:0,e:"Categoría I (impacto leve) → DIA; II (moderado) → EIA semidetallado; III (significativo) → EIA detallado."},
+{m:2,q:"Una línea de transmisión de gran envergadura con impactos significativos requiere típicamente:",o:["DIA","EIA-sd","EIA-d","Ningún instrumento"],a:2,e:"Impactos ambientales negativos significativos → Categoría III → EIA-d (evaluado por SENACE)."},
+{m:2,q:"¿Qué es la «certificación ambiental»?",o:["Una licencia de construcción municipal","La resolución que aprueba el instrumento de gestión ambiental y habilita a iniciar el proyecto","Un certificado ISO 14001","Un permiso de OSINERGMIN"],a:1,e:"Sin certificación ambiental no se puede iniciar la ejecución del proyecto (Ley 27446)."},
+{m:2,q:"¿Cuál es un instrumento de gestión ambiental COMPLEMENTARIO?",o:["Informe Técnico Sustentatorio (ITS)","Expediente técnico","Contrato de concesión","Ficha técnica Invierte.pe"],a:0,e:"El ITS sirve para modificaciones con impacto no significativo; otros complementarios: Plan de Abandono, MEIA, PAD."},
+{m:2,q:"El ITS se usa cuando:",o:["Se modifica un componente o se hacen ampliaciones con impactos ambientales no significativos","Se inicia un proyecto nuevo de gran escala","Se cierra una empresa","Se cambia la tarifa"],a:0,e:"Trámite más ágil que una modificación de estudio (MEIA)."},
+{m:2,q:"Al finalizar la vida útil de una instalación eléctrica se debe presentar:",o:["Un Plan de Abandono","Un nuevo EIA-d","Una ficha IOARR","Nada"],a:0,e:"El Plan de Abandono asegura el cierre y rehabilitación ambiental del área."},
+{m:2,q:"Los lineamientos de participación ciudadana en las actividades eléctricas fueron aprobados por:",o:["R.M. N.º 223-2010-MEM/DM","D.S. 014-2019-EM","Ley 28749","D.L. 1002"],a:0,e:"Establecen mecanismos: talleres, audiencias públicas, buzón de sugerencias, oficina de información, etc."},
+{m:2,q:"¿Cuál NO es un mecanismo de participación ciudadana?",o:["Audiencia pública","Taller participativo","Buzón de observaciones","Subasta RER"],a:3,e:"La subasta RER es un mecanismo de promoción de inversión, no de participación ciudadana."},
+{m:2,q:"La participación ciudadana en el proceso de evaluación ambiental debe darse:",o:["Solo al final","Antes, durante la elaboración y durante la evaluación del estudio ambiental","Solo si hay conflicto","Nunca"],a:1,e:"Es transversal: información previa, durante elaboración y en la evaluación (audiencias)."},
+{m:2,q:"La consulta previa a pueblos indígenas u originarios está regulada por:",o:["Ley N.º 29785","Ley N.º 27446","Ley N.º 28832","Ley N.º 26876"],a:0,e:"Implementa el Convenio 169 de la OIT; es distinta a la participación ciudadana ambiental."},
+{m:2,q:"La Oficina General de Gestión Social (OGGS) del MINEM tiene como finalidad:",o:["Fijar tarifas sociales","Promover relaciones armoniosas entre empresas, Estado y población, previniendo y gestionando conflictos sociales mediante el diálogo","Fiscalizar a las empresas","Otorgar concesiones"],a:1,e:"Articula mesas de diálogo, alerta temprana y acompañamiento social en el sector minero-energético."},
+{m:2,q:"Una buena práctica de prevención de conflictos es:",o:["Informar solo cuando el proyecto está terminado","Identificar actores y riesgos tempranamente, informar con transparencia y establecer canales de diálogo","Evitar reuniones con la comunidad","Judicializar desde el inicio"],a:1,e:"Mapeo de actores, alerta temprana, información oportuna y compromisos verificables."},
+{m:2,q:"¿Qué entidad del Estado registra y reporta mensualmente los conflictos sociales del país?",o:["Defensoría del Pueblo","OSINERGMIN","COES","SUNAT"],a:0,e:"La Defensoría del Pueblo publica el Reporte de Conflictos Sociales."},
+{m:2,q:"Una «mesa de diálogo» es:",o:["Un espacio formal de concertación entre Estado, empresa y población para resolver controversias","Una subasta","Un proceso judicial","Un tipo de EIA"],a:0,e:"Herramienta clave de la gestión social del MINEM."},
+{m:2,q:"La línea base ambiental de un EIA describe:",o:["Las condiciones ambientales y sociales existentes antes del proyecto","El presupuesto","El cronograma de obra","Las tarifas"],a:0,e:"Permite predecir y luego medir impactos."},
+{m:2,q:"La jerarquía de mitigación en gestión ambiental es:",o:["Compensar → reducir → evitar","Evitar → minimizar → restaurar → compensar","Restaurar → evitar","Ignorar → compensar"],a:1,e:"Primero evitar el impacto, luego minimizarlo, rehabilitar, y como último recurso compensar."},
+{m:2,q:"En Invierte.pe, ¿qué documento se elabora en la fase de Ejecución?",o:["Expediente técnico o documento equivalente","Diagnóstico de brechas","Programa Multianual","Ficha de registro de idea"],a:0,e:"La UEI elabora el expediente técnico y ejecuta la obra."},
+{m:2,q:"El indicador VAN (Valor Actual Neto) positivo indica que:",o:["El proyecto genera beneficios superiores a sus costos, descontados a la tasa de descuento","El proyecto pierde dinero","La TIR es negativa","No hay riesgo"],a:0,e:"En la evaluación social se usa la Tasa Social de Descuento del MEF."},
+{m:2,q:"En evaluación de proyectos, la TIR es:",o:["La tasa que hace el VAN igual a cero","El costo por kWh","La tasa de inflación","El periodo de recupero"],a:0,e:"Si TIR > tasa de descuento, el proyecto es rentable."},
+{m:2,q:"El indicador costo-efectividad típico en electrificación rural es:",o:["Costo por conexión (o por vivienda electrificada)","Costo por km de carretera","Precio del cobre","PBI regional"],a:0,e:"Se compara contra líneas de corte para decidir la alternativa (red vs. fotovoltaico)."},
+{m:2,q:"El SENACE se adscribe a:",o:["MINEM","MINAM","MEF","PCM"],a:1,e:"Servicio Nacional de Certificación Ambiental para las Inversiones Sostenibles, adscrito al Ministerio del Ambiente."},
+
+// ===================== MÓDULO 3 =====================
+{m:3,q:"La Ley N.º 27345 es la:",o:["Ley de Promoción del Uso Eficiente de la Energía","Ley de Concesiones Eléctricas","Ley de Electrificación Rural","Ley del Hidrógeno Verde"],a:0,e:"Año 2000. Declara de interés nacional la promoción del uso eficiente de la energía. Su reglamento: D.S. N.º 053-2007-EM."},
+{m:3,q:"El reglamento de la Ley 27345 fue aprobado por:",o:["D.S. N.º 053-2007-EM","D.S. N.º 009-93-EM","D.S. N.º 012-2011-EM","D.S. N.º 036-2023-EM"],a:0,e:"D.S. 053-2007-EM: incluye obligaciones para el sector público, etiquetado y promoción."},
+{m:3,q:"Un ejemplo de instrumento de eficiencia energética es:",o:["El etiquetado de eficiencia energética de equipos","El peaje de transmisión","El costo marginal","La servidumbre"],a:0,e:"La etiqueta informa el consumo y clase (A, B, C…) de equipos como refrigeradoras, lámparas, motores."},
+{m:3,q:"El Decreto Legislativo N.º 1002 promueve:",o:["La inversión en generación de electricidad con Recursos Energéticos Renovables (RER)","La electromovilidad","La energía nuclear","El gas natural"],a:0,e:"D.L. 1002 (2008). Su reglamento actual: D.S. N.º 012-2011-EM."},
+{m:3,q:"Según el D.L. 1002, son RER:",o:["Biomasa, eólica, solar, geotérmica, mareomotriz e hidroeléctrica de hasta 20 MW","Solo solar y eólica","Gas natural y diésel","Toda hidroeléctrica"],a:0,e:"Las hidroeléctricas se consideran RER solo si su capacidad instalada no supera 20 MW."},
+{m:3,q:"Una hidroeléctrica de 150 MW, ¿es RER según el D.L. 1002?",o:["Sí","No, el límite es 20 MW","Solo si es de pasada","Solo en la selva"],a:1,e:"Para ser RER la hidro debe ser ≤ 20 MW."},
+{m:3,q:"El D.L. 1002 fijó un porcentaje objetivo de participación de RER (no hidro) de hasta:",o:["1%","5% del consumo nacional de electricidad, revisable cada 5 años","25%","50%"],a:1,e:"El MINEM revisa el porcentaje cada 5 años."},
+{m:3,q:"¿Mediante qué mecanismo se adjudicaron contratos RER con tarifa garantizada?",o:["Subastas RER conducidas por OSINERGMIN","Concesión directa del COES","Sorteo","Obras por impuestos"],a:0,e:"Se realizaron cuatro subastas para el SEIN (2009–2016) y una subasta para zonas no conectadas (sistemas fotovoltaicos)."},
+{m:3,q:"La «prima RER» es:",o:["Un pago adicional para cubrir la diferencia entre la tarifa adjudicada y los ingresos por mercado","Un impuesto a las RER","Un bono a trabajadores","Un descuento al usuario libre"],a:0,e:"Se recauda vía cargo en el peaje de conexión al sistema principal."},
+{m:3,q:"En el despacho del COES, las centrales RER adjudicadas tienen:",o:["Prioridad de despacho, considerando costo variable cero","Despacho al final","Prohibición de operar de noche","Despacho solo en estiaje"],a:0,e:"Prioridad en el despacho diario y acceso a redes."},
+{m:3,q:"¿Qué significa ERNC?",o:["Energías Renovables No Convencionales","Energía de Reserva Nacional Comprometida","Eficiencia en Redes No Conectadas","Ente Regulador Nacional"],a:0,e:"Solar, eólica, biomasa, geotermia, mini-hidro, mareomotriz."},
+{m:3,q:"Una característica técnica de la generación solar y eólica es:",o:["Gestionable a voluntad","Variabilidad e intermitencia según el recurso","Alta inercia mecánica","Requiere combustible"],a:1,e:"Requiere pronóstico, reservas, flexibilidad y/o almacenamiento."},
+{m:3,q:"Las plantas solares y eólicas modernas se conectan a la red mediante:",o:["Generadores síncronos de gran inercia","Convertidores de electrónica de potencia (inversores)","Transformadores sin electrónica","Motores DC"],a:1,e:"Por ello aportan poca o ninguna inercia física, lo que reduce la inercia del sistema."},
+{m:3,q:"El principal reto de alta penetración de ERNC en el SEIN es:",o:["Menor inercia y necesidad de flexibilidad para el control de frecuencia y tensión","Exceso de inercia","Falta de sol en la costa","Aumento de emisiones"],a:0,e:"Se compensa con reservas rápidas, BESS, inversores grid-forming, condensadores síncronos."},
+{m:3,q:"¿Qué es la «generación distribuida»?",o:["Generación de pequeña escala conectada cerca del consumo, en redes de distribución","Centrales de 500 MW","Transmisión HVDC","Generación nuclear"],a:0,e:"Incluye paneles en techos, cogeneración y pequeñas centrales en MT/BT."},
+{m:3,q:"El marco que habilitó a usuarios con RER no convencional o cogeneración a inyectar excedentes a la red de distribución fue el:",o:["D.L. N.º 1221 (modificó la LCE)","D.L. N.º 1002","Ley 28749","D.S. 053-2007-EM"],a:0,e:"El D.L. 1221 (2015) incorporó el derecho a autoconsumo e inyección de excedentes, sujeto a reglamentación."},
+{m:3,q:"El marco de generación distribuida suele distinguir:",o:["Microgeneración distribuida (MGD, hasta ~200 kW) y mediana generación distribuida (MCGD, hasta ~10 MW)","Solo plantas >100 MW","Generación nuclear y fósil","SGT y SCT"],a:0,e:"La microgeneración se orienta a usuarios residenciales/comerciales; la mediana a instalaciones mayores en MT."},
+{m:3,q:"BESS significa:",o:["Battery Energy Storage System","Basic Electrical Safety Standard","Bus Eléctrico de Subestación","Banco de Energía Solar"],a:0,e:"Sistema de almacenamiento de energía con baterías."},
+{m:3,q:"¿Qué tecnología de baterías domina hoy los BESS a escala de red?",o:["Plomo-ácido","Ion-litio (especialmente LFP)","Níquel-cadmio","Zinc-aire"],a:1,e:"LFP (litio-ferrofosfato) por su seguridad, vida útil y costo."},
+{m:3,q:"Un BESS de 50 MW / 200 MWh puede descargar a plena potencia durante:",o:["1 hora","2 horas","4 horas","200 horas"],a:2,e:"Duración = energía/potencia = 200/50 = 4 h."},
+{m:3,q:"La eficiencia de ida y vuelta (round-trip) típica de un BESS de ion-litio es:",o:["30–40%","50–60%","85–90%","100%"],a:2,e:"Las pérdidas se dan en celdas, inversor (PCS) y auxiliares."},
+{m:3,q:"¿Qué servicio NO suele prestar un BESS?",o:["Regulación de frecuencia","Arbitraje de energía","Recorte de picos (peak shaving)","Generar energía primaria sin cargarse"],a:3,e:"Un BESS almacena; no produce energía neta."},
+{m:3,q:"El componente que gestiona el estado de carga, temperatura y seguridad de las celdas es:",o:["BMS (Battery Management System)","SCADA de distribución","Relé 87","Transformador zigzag"],a:0,e:"El PCS (Power Conversion System) es el convertidor que intercambia potencia con la red; el EMS decide la estrategia."},
+{m:3,q:"SoC y DoD significan respectivamente:",o:["Estado de carga y profundidad de descarga","Sistema operativo y dato","Seguridad y disponibilidad","Sobrecarga y descarga"],a:0,e:"Mayor DoD por ciclo acelera la degradación de la batería."},
+{m:3,q:"Un inversor «grid-forming» se caracteriza por:",o:["Establecer su propia referencia de tensión y frecuencia, pudiendo aportar inercia sintética","Seguir la tensión de la red sin poder formarla","Ser un transformador","Operar solo en DC"],a:0,e:"Los grid-following se sincronizan con la red existente (PLL); los grid-forming ayudan en redes débiles y arranque en negro."},
+{m:3,q:"Según el OIEA, un SMR (Small Modular Reactor) tiene una potencia de hasta aproximadamente:",o:["30 MWe","300 MWe por unidad","1 000 MWe","3 000 MWe"],a:1,e:"Los microreactores están en el rango de pocos MWe (≈ <20 MWe)."},
+{m:3,q:"La característica «modular» de los SMR se refiere a:",o:["Que se fabrican en serie en fábrica y se transportan e instalan como módulos, pudiendo agregarse unidades según la demanda","Que usan carbón","Que no necesitan combustible","Que no requieren licencia"],a:0,e:"Reduce plazos y riesgos de construcción y permite escalamiento gradual."},
+{m:3,q:"¿Qué es la seguridad pasiva en un SMR?",o:["Funciones de seguridad que actúan por fenómenos físicos (gravedad, convección natural, circulación natural) sin necesitar energía externa ni acción del operador","Un vigilante en la entrada","Seguro contra incendios","Apagar el reactor manualmente"],a:0,e:"Permite enfriar el núcleo durante días tras un evento sin alimentación eléctrica externa."},
+{m:3,q:"La circulación natural del refrigerante en un SMR se debe a:",o:["Bombas de alta potencia","Diferencias de densidad por temperatura (convección)","Campos magnéticos","Viento"],a:1,e:"El fluido caliente sube y el frío baja; elimina la dependencia de bombas en ciertos diseños."},
+{m:3,q:"¿Qué ventaja tiene un SMR para sistemas aislados o redes pequeñas?",o:["Potencia adecuada a la escala de la red y capacidad de seguimiento de carga (load following)","Requiere una red de 500 kV","Solo opera en base a carbón","Mayor tamaño que una central convencional"],a:0,e:"Útil para minería remota, ciudades aisladas o redes de menor escala; también permite cogeneración (calor, desalinización, hidrógeno)."},
+{m:3,q:"¿Cuál es un diseño SMR de agua ligera?",o:["NuScale / BWRX-300","Turbina Pelton","Ciclo combinado","Celda PEM"],a:0,e:"Otros tipos: HTGR (alta temperatura, gas, p. ej. HTR-PM de China), sales fundidas (MSR), rápidos (SFR, LFR)."},
+{m:3,q:"La central flotante Akademik Lomonosov (Rusia) usa reactores:",o:["SMR tipo KLT-40S","Fusión","Solares","Geotérmicos"],a:0,e:"Es la primera central nuclear flotante con SMR, en operación desde 2020."},
+{m:3,q:"El combustible HALEU usado por algunos SMR avanzados tiene enriquecimiento de U-235 de:",o:["0,7%","3–5%","Entre 5% y 20%",">90%"],a:2,e:"High-Assay Low-Enriched Uranium; los reactores convencionales usan ~3–5%."},
+{m:3,q:"En el Perú, la institución competente en energía nuclear es:",o:["IPEN (Instituto Peruano de Energía Nuclear)","OSINERGMIN","COES","SENACE"],a:0,e:"El IPEN opera el Centro Nuclear RACSO (reactor de investigación RP-10) y ejerce funciones de autoridad reguladora."},
+{m:3,q:"Una zona de planificación de emergencia (EPZ) reducida es ventaja de los SMR porque:",o:["Tienen menor inventario radiactivo y seguridad pasiva","No producen calor","No usan uranio","Están en el espacio"],a:0,e:"Facilita ubicarlos más cerca de centros de consumo o industrias."},
+{m:3,q:"El concepto de «defensa en profundidad» en seguridad nuclear significa:",o:["Múltiples barreras y niveles independientes de protección","Enterrar el reactor a 1 km","Tener un solo sistema de seguridad muy fuerte","Proteger con militares"],a:0,e:"Barreras: matriz del combustible, vaina, circuito primario, contención."},
+{m:3,q:"La normativa de infraestructura de carga para movilidad eléctrica en Perú se dio con el:",o:["D.S. N.º 022-2020-EM","D.S. N.º 009-93-EM","D.L. 1002","Ley 28749"],a:0,e:"Aprobó disposiciones sobre infraestructura de carga y abastecimiento de energía para la movilidad eléctrica; el D.S. N.º 036-2023-EM actualizó/complementó dicho marco."},
+{m:3,q:"El D.S. N.º 036-2023-EM se relaciona con:",o:["La infraestructura de carga para la movilidad eléctrica (actualiza/complementa el D.S. 022-2020-EM)","El hidrógeno verde","El PNER","Tarifas en barra"],a:0,e:"Desarrolla disposiciones para la instalación y operación de la infraestructura de carga y sus actores."},
+{m:3,q:"La carga en corriente continua (DC) rápida corresponde, según IEC 61851, al:",o:["Modo 1","Modo 2","Modo 3","Modo 4"],a:3,e:"Modos 1–3 son en AC (el cargador está a bordo del vehículo); el Modo 4 es DC con cargador externo."},
+{m:3,q:"¿Cuál es un conector de carga rápida en DC?",o:["CCS2 / CHAdeMO","Schuko doméstico","Tipo C de 220 V","RJ45"],a:0,e:"CCS combina AC Tipo 2 con pines DC; CHAdeMO es de origen japonés."},
+{m:3,q:"Un efecto de la recarga masiva no gestionada de vehículos eléctricos en la red es:",o:["Incremento de la demanda en punta y sobrecarga de transformadores de distribución","Aumento de la frecuencia","Reducción de pérdidas","Ninguno"],a:0,e:"Se mitiga con carga inteligente, tarifas horarias y V2G."},
+{m:3,q:"V2G (Vehicle-to-Grid) significa:",o:["El vehículo puede devolver energía a la red","Vehículo a gas","Vía de 2 generadores","Voltaje a tierra"],a:0,e:"El vehículo actúa como almacenamiento distribuido."},
+{m:3,q:"La Ley N.º 31992 es la:",o:["Ley de Fomento del Hidrógeno Verde","Ley de Electromovilidad","Ley de SMR","Ley de Eficiencia Energética"],a:0,e:"Publicada en 2024, declara de interés nacional el desarrollo del hidrógeno verde y encarga al MINEM su promoción."},
+{m:3,q:"El hidrógeno «verde» se produce por:",o:["Reformado de gas natural sin captura de CO₂","Electrólisis del agua con electricidad de fuentes renovables","Gasificación de carbón","Pirólisis de metano"],a:1,e:"Gris: gas natural sin captura; azul: con captura de CO₂; turquesa: pirólisis de metano."},
+{m:3,q:"El hidrógeno «gris» proviene de:",o:["Electrólisis renovable","Reformado de gas natural sin captura de carbono","Energía nuclear","Biomasa"],a:1,e:"Es el más producido hoy y emite ~9–12 kg CO₂ por kg H₂."},
+{m:3,q:"¿Cuál NO es una tecnología de electrolizador?",o:["Alcalino (AEL)","PEM","Óxido sólido (SOEC)","Ciclo Rankine"],a:3,e:"El ciclo Rankine es termodinámico (turbinas de vapor)."},
+{m:3,q:"El consumo eléctrico aproximado para producir 1 kg de H₂ por electrólisis es:",o:["5 kWh","50–55 kWh","500 kWh","5 000 kWh"],a:1,e:"El poder calorífico inferior del H₂ es ≈ 33,3 kWh/kg; la eficiencia de electrólisis ronda 60–70%."},
+{m:3,q:"Un uso prioritario del hidrógeno verde en el Perú podría ser:",o:["Producción de amoníaco y fertilizantes, refinación, minería y transporte pesado","Iluminación residencial","Calefacción de piscinas","Reemplazar todas las líneas"],a:0,e:"Sectores difíciles de electrificar directamente, además de la posible exportación."},
+{m:3,q:"¿Qué es una Smart Grid (red inteligente)?",o:["Red eléctrica que integra comunicaciones, sensores y control digital para operar de forma eficiente, flexible y confiable","Una red solo de fibra óptica","Una red sin transformadores","Un sistema de alumbrado"],a:0,e:"Flujos bidireccionales de energía e información."},
+{m:3,q:"AMI significa:",o:["Advanced Metering Infrastructure (infraestructura de medición avanzada)","Alta Media Intensidad","Automatismo de Maniobra Integrada","Área de Mantenimiento Industrial"],a:0,e:"Medidores inteligentes + comunicación bidireccional + sistema de gestión de datos (MDM)."},
+{m:3,q:"Una ventaja de la telemedición/medición inteligente es:",o:["Lectura remota, corte/reconexión remoto, detección de pérdidas y tarifas horarias","Aumentar las pérdidas","Eliminar la facturación","Reducir la tensión"],a:0,e:"Mejora la gestión comercial y la reducción de pérdidas no técnicas."},
+{m:3,q:"SCADA significa:",o:["Supervisory Control And Data Acquisition","Sistema Central de Alta Distribución Automática","Subestación Controlada Automática","Sensor de Corriente Alterna"],a:0,e:"Supervisa y controla remotamente subestaciones e instalaciones."},
+{m:3,q:"La función FLISR en redes de distribución automatizadas es:",o:["Localización de fallas, aislamiento y restablecimiento automático del servicio","Facturación","Lectura de medidores","Regulación de frecuencia"],a:0,e:"Fault Location, Isolation and Service Restoration: reduce SAIDI/SAIFI."},
+{m:3,q:"El estándar de comunicación para automatización de subestaciones es:",o:["IEC 61850","ISO 9001","IEEE 802.11","IEC 60034"],a:0,e:"Define modelos de datos y mensajes GOOSE/Sampled Values. Otros protocolos: DNP3, IEC 60870-5-104."},
+{m:3,q:"Las PMU (unidades de medición fasorial) permiten:",o:["Medir fasores sincronizados por GPS para monitoreo de área amplia (WAMS)","Medir solo energía activa mensual","Medir temperatura","Medir el viento"],a:0,e:"Útiles para detectar oscilaciones y analizar estabilidad en tiempo real."},
+{m:3,q:"SAIFI y SAIDI miden:",o:["Frecuencia y duración promedio de interrupciones por usuario","Pérdidas técnicas","Factor de potencia","Precio de la energía"],a:0,e:"En la NTCSE peruana se usan indicadores análogos: N (número) y D (duración) de interrupciones."},
+{m:3,q:"La Respuesta de la Demanda (Demand Response) consiste en:",o:["Que los usuarios modifiquen su consumo ante señales de precio o de operación","Que los generadores suban tarifas","Aumentar la tensión","Que el COES desconecte generadores"],a:0,e:"Aporta flexibilidad sin construir nueva generación."},
+{m:3,q:"Un «prosumidor» es:",o:["Usuario que consume y también produce energía (p. ej., con paneles solares)","Un profesional del sector","Un generador nuclear","Un tipo de medidor"],a:0,e:"Figura clave de la generación distribuida."},
+{m:3,q:"El factor de planta típico de una central solar fotovoltaica en el sur del Perú es aproximadamente:",o:["5%","25–35%","70%","95%"],a:1,e:"El sur peruano tiene una de las mejores irradiaciones del mundo; aun así el factor de planta FV está en ese rango."},
+{m:3,q:"Una «microrred» es:",o:["Un conjunto de cargas y recursos distribuidos que puede operar conectado o en isla","Una red de 500 kV","Un cable delgado","Un medidor"],a:0,e:"Típica en sistemas aislados con solar + BESS + diésel."},
+{m:3,q:"La cogeneración es:",o:["Producción simultánea de electricidad y calor útil a partir de una misma fuente","Generación con dos turbinas iguales","Generación eólica marina","Uso de dos medidores"],a:0,e:"Mejora la eficiencia global del uso del combustible."},
+{m:3,q:"Un motor eléctrico de alta eficiencia según IEC 60034-30-1 corresponde a la clase:",o:["IE1","IE2","IE3 / IE4","IE0"],a:2,e:"IE1 estándar, IE2 alta, IE3 premium, IE4 super premium."},
+
+// ===================== MÓDULO 4 =====================
+{m:4,q:"La potencia activa trifásica balanceada es:",o:["P = V·I","P = √3·V_L·I_L·cos φ","P = 3·V_L·I_L","P = V²/I"],a:1,e:"Con tensión y corriente de línea. Q = √3·V_L·I_L·sen φ; S = √3·V_L·I_L."},
+{m:4,q:"Una carga de 1 000 kVA con factor de potencia 0,8 consume:",o:["800 kW y 600 kvar","600 kW y 800 kvar","1 000 kW","1 250 kW"],a:0,e:"P = S·cos φ = 800 kW; Q = S·sen φ = 600 kvar."},
+{m:4,q:"Mejorar el factor de potencia de una carga inductiva se logra con:",o:["Bancos de condensadores en paralelo","Reactores en serie","Aumentar la carga","Resistencias"],a:0,e:"Los condensadores aportan potencia reactiva capacitiva, reduciendo la corriente y las pérdidas."},
+{m:4,q:"Las pérdidas Joule en una línea son proporcionales a:",o:["I","I²","V","1/I"],a:1,e:"P_pérdidas = I²·R. Por eso se transmite a alta tensión (menor corriente para la misma potencia)."},
+{m:4,q:"Si se duplica la tensión de transmisión manteniendo la potencia, las pérdidas Joule:",o:["Se duplican","Se reducen a la mitad","Se reducen a la cuarta parte","No cambian"],a:2,e:"I se reduce a la mitad → I² a la cuarta parte."},
+{m:4,q:"Niveles de tensión de transmisión usados en el SEIN:",o:["500, 220 y 138 kV","1 000 y 765 kV","33 y 11 kV únicamente","380 y 220 V"],a:0,e:"La red troncal de 500 kV es la columna vertebral; MT: 10, 13,2, 22,9 kV; BT: 380/220 V."},
+{m:4,q:"En el estudio de flujo de potencia, la barra «slack» (oscilante):",o:["Tiene V y θ especificados y cubre las pérdidas del sistema","Tiene P y Q especificados","Tiene P y V especificados","No existe"],a:0,e:"Barra PQ: carga (P, Q conocidos). Barra PV: generador (P y |V| conocidos)."},
+{m:4,q:"En una barra PV se especifican:",o:["P y Q","P y |V|","|V| y θ","Q y θ"],a:1,e:"Típicamente barras de generación con control de tensión."},
+{m:4,q:"El método iterativo más usado para flujo de potencia por su convergencia cuadrática es:",o:["Gauss-Seidel","Newton-Raphson","Bisección","Euler"],a:1,e:"Newton-Raphson usa el jacobiano; Gauss-Seidel es más simple pero converge más lento. El flujo DC es una aproximación lineal."},
+{m:4,q:"El flujo de potencia DC supone:",o:["Tensiones ≈ 1 p.u., ángulos pequeños y R despreciable frente a X","Solo corriente continua","Cargas resistivas","Frecuencia variable"],a:0,e:"Linealiza P ≈ (θi − θj)/X; útil para planificación y mercados."},
+{m:4,q:"La potencia activa transferida por una línea sin pérdidas es:",o:["P = (V1·V2/X)·sen δ","P = V·I","P = V²/R","P = X·δ"],a:0,e:"La máxima transferencia teórica ocurre a δ = 90° (límite de estabilidad en estado estacionario)."},
+{m:4,q:"En sistemas de transmisión, el flujo de potencia reactiva se asocia principalmente a:",o:["Diferencias de ángulo","Diferencias de magnitud de tensión","La frecuencia","La resistencia"],a:1,e:"P ↔ ángulo; Q ↔ magnitud de tensión (desacoplamiento P-δ, Q-V)."},
+{m:4,q:"El sistema por unidad (p.u.) se usa para:",o:["Normalizar magnitudes respecto a valores base, simplificando cálculos con transformadores","Medir energía","Calcular tarifas","Medir temperatura"],a:0,e:"Z_base = V_base²/S_base."},
+{m:4,q:"Con S_base = 100 MVA y V_base = 220 kV, la Z_base es:",o:["484 Ω","220 Ω","2,2 Ω","48,4 Ω"],a:0,e:"Z_base = (220 kV)²/100 MVA = 48 400/100 = 484 Ω."},
+{m:4,q:"La ecuación de oscilación (swing) del generador relaciona:",o:["La aceleración angular del rotor con la diferencia entre potencia mecánica y eléctrica","Tensión y corriente","Frecuencia y temperatura","Pérdidas y costos"],a:0,e:"(2H/ωs)·d²δ/dt² = Pm − Pe. H es la constante de inercia."},
+{m:4,q:"El criterio de áreas iguales se usa para analizar:",o:["Estabilidad transitoria de una máquina contra barra infinita","Cortocircuito asimétrico","Armónicos","Flujo de carga"],a:0,e:"El sistema es estable si el área de desaceleración ≥ área de aceleración; permite hallar el ángulo/tiempo crítico de despeje."},
+{m:4,q:"El tiempo crítico de despeje de falla es:",o:["El tiempo máximo para eliminar una falla sin que el sistema pierda el sincronismo","El tiempo de vida del interruptor","El tiempo de reposición de energía","El tiempo de una auditoría"],a:0,e:"Por eso se requieren protecciones e interruptores rápidos."},
+{m:4,q:"Clasificación de la estabilidad de sistemas de potencia (IEEE/CIGRE):",o:["De ángulo del rotor, de tensión y de frecuencia","Térmica, química y mecánica","Solo transitoria","Económica y social"],a:0,e:"Clasificación clásica; recientemente se añaden estabilidad de resonancia y la impulsada por convertidores."},
+{m:4,q:"Ante la pérdida súbita de un generador grande, la frecuencia del sistema:",o:["Aumenta","Disminuye","No cambia","Se vuelve DC"],a:1,e:"Déficit de generación → los rotores desaceleran. Actúan la inercia, la regulación primaria y, si es necesario, el rechazo de carga."},
+{m:4,q:"La regulación primaria de frecuencia la realiza:",o:["El regulador de velocidad (governor) de cada unidad, según su estatismo, en segundos","El operador manualmente al día siguiente","El AGC","El usuario"],a:0,e:"La secundaria (AGC/RSF) restablece la frecuencia nominal; la terciaria redespacha reservas."},
+{m:4,q:"Un estatismo (droop) del 5% significa que:",o:["Una caída del 5% de frecuencia provoca que la unidad pase de 0 a 100% de su potencia","La unidad pierde 5% de potencia","El 5% de la energía se pierde","La tensión baja 5%"],a:0,e:"R = (Δf/fn)/(ΔP/Pn). A 60 Hz, 5% equivale a 3 Hz."},
+{m:4,q:"El ERACMF del COES es:",o:["Esquema de Rechazo Automático de Carga por Mínima Frecuencia","Estudio de Reactivos","Estación de Recarga","Esquema de Regulación de Corriente"],a:0,e:"Desconecta cargas por etapas para evitar el colapso ante grandes déficits de generación."},
+{m:4,q:"El cortocircuito generalmente más frecuente en sistemas de potencia es:",o:["Trifásico","Monofásico a tierra","Bifásico aislado","Trifásico a tierra"],a:1,e:"La falla monofásica a tierra es la más frecuente (~70–80%); la trifásica es la menos frecuente pero suele ser la más severa."},
+{m:4,q:"La falla que solo involucra la red de secuencia positiva es:",o:["Monofásica","Bifásica","Trifásica simétrica","Bifásica a tierra"],a:2,e:"Las fallas asimétricas requieren componentes simétricas (secuencias +, −, 0)."},
+{m:4,q:"En una falla monofásica a tierra, las redes de secuencia se conectan:",o:["En serie (Z1 + Z2 + Z0)","En paralelo","Solo la positiva","Solo la cero"],a:0,e:"I_falla = 3·V/(Z1 + Z2 + Z0 + 3Zf)."},
+{m:4,q:"En una falla bifásica (línea-línea sin tierra) intervienen las secuencias:",o:["Positiva y negativa en paralelo","Positiva, negativa y cero en serie","Solo cero","Solo positiva"],a:0,e:"No hay camino a tierra, por lo que no aparece la secuencia cero."},
+{m:4,q:"Un transformador de 10 MVA con Zcc = 10% tiene una corriente de cortocircuito (fuente infinita) de:",o:["1 vez la nominal","10 veces la nominal","100 veces la nominal","0,1 veces"],a:1,e:"Icc = In/Zcc(p.u.) = 1/0,10 = 10 p.u."},
+{m:4,q:"La potencia de cortocircuito en un punto de la red indica:",o:["La «fortaleza» de la red: mayor Scc → red más robusta (menor impedancia equivalente)","Las pérdidas","La energía anual","El precio"],a:0,e:"Scc = √3·V·Icc. Se usa para dimensionar interruptores y evaluar la integración de ERNC."},
+{m:4,q:"El efecto Ferranti consiste en:",o:["Elevación de tensión en el extremo receptor de una línea larga en vacío o con poca carga","Caída de frecuencia","Calentamiento de conductores","Pérdida por corona"],a:0,e:"Causado por la capacitancia de la línea; se controla con reactores en derivación."},
+{m:4,q:"El efecto corona en líneas de alta tensión produce:",o:["Pérdidas de energía, ruido audible e interferencia de radio por ionización del aire","Aumento de inercia","Mejor factor de potencia","Reducción de pérdidas"],a:0,e:"Se mitiga con conductores en haz (bundle) y mayores diámetros."},
+{m:4,q:"La SIL (Surge Impedance Loading) de una línea es:",o:["La potencia para la que la reactiva generada por la capacitancia iguala la absorbida por la inductancia","La potencia térmica máxima","La potencia de cortocircuito","La corriente nominal"],a:0,e:"SIL = V²/Zc. Por encima de la SIL la línea absorbe reactiva; por debajo la genera."},
+{m:4,q:"¿Qué dispositivo FACTS inyecta o absorbe reactiva mediante un convertidor de fuente de tensión?",o:["STATCOM","Transformador de corriente","Seccionador","Pararrayos"],a:0,e:"El SVC usa tiristores con reactores/condensadores; el TCSC es compensación serie controlada."},
+{m:4,q:"Ventaja de la transmisión HVDC:",o:["Menores pérdidas a grandes distancias e interconexión de sistemas asíncronos","No necesita convertidores","Más barata en distancias cortas","Opera sin aislamiento"],a:0,e:"Requiere estaciones convertidoras costosas; conviene en largas distancias o cables submarinos."},
+{m:4,q:"La velocidad síncrona de una máquina de 4 polos a 60 Hz es:",o:["3 600 rpm","1 800 rpm","1 200 rpm","900 rpm"],a:1,e:"ns = 120·f/p = 120·60/4 = 1 800 rpm."},
+{m:4,q:"Un motor de inducción de 4 polos, 60 Hz, gira a 1 746 rpm. Su deslizamiento es:",o:["1%","3%","5%","10%"],a:1,e:"s = (1 800 − 1 746)/1 800 = 0,03 = 3%."},
+{m:4,q:"Un generador hidráulico de 60 Hz que gira a 300 rpm tiene:",o:["12 polos","24 polos","6 polos","2 polos"],a:1,e:"p = 120·f/n = 7 200/300 = 24 polos. Las hidros lentas tienen muchos polos salientes."},
+{m:4,q:"Los turbogeneradores de centrales térmicas a 60 Hz suelen tener:",o:["2 polos (3 600 rpm), rotor cilíndrico","40 polos","Polos salientes a 100 rpm","Ningún polo"],a:0,e:"Alta velocidad → rotor liso; las hidros usan polos salientes."},
+{m:4,q:"Un generador síncrono sobreexcitado:",o:["Entrega potencia reactiva a la red (comportamiento capacitivo)","Absorbe reactiva","No produce potencia activa","Funciona como motor DC"],a:0,e:"Subexcitado absorbe reactiva. Las curvas V muestran la corriente de armadura vs. excitación."},
+{m:4,q:"La relación de transformación de un transformador ideal es:",o:["V1/V2 = N1/N2 = I2/I1","V1/V2 = N2/N1","V1·V2 = N1·N2","I1/I2 = N1/N2"],a:0,e:"La tensión es proporcional a las espiras y la corriente inversamente proporcional."},
+{m:4,q:"El ensayo en vacío de un transformador permite determinar:",o:["Las pérdidas en el hierro (núcleo) y la rama de magnetización","Las pérdidas en el cobre","La impedancia de cortocircuito","La polaridad"],a:0,e:"El ensayo de cortocircuito determina las pérdidas en el cobre y la Zcc."},
+{m:4,q:"El ensayo de cortocircuito de un transformador permite determinar:",o:["Pérdidas en el cobre y la impedancia de cortocircuito (Zcc)","Pérdidas en el hierro","Corriente de vacío","Resistencia de aislamiento"],a:0,e:"Se aplica tensión reducida hasta circular corriente nominal."},
+{m:4,q:"La eficiencia máxima de un transformador ocurre cuando:",o:["Las pérdidas en el cobre igualan a las pérdidas en el hierro","Está en vacío","Está en cortocircuito","Las pérdidas en el hierro son cero"],a:0,e:"Condición clásica de máximo rendimiento."},
+{m:4,q:"En el grupo de conexión Dyn11, el «11» indica:",o:["Desfase de 330° (30° de adelanto de BT respecto a AT)","11 kV","11 espiras","11 polos"],a:0,e:"Cada hora del reloj equivale a 30°. D: delta en AT; y: estrella en BT; n: neutro accesible."},
+{m:4,q:"Para conectar dos transformadores en paralelo se requiere:",o:["Igual relación de transformación, mismo grupo de conexión, Zcc similar y misma secuencia de fases","Solo misma potencia","Solo misma marca","Diferente grupo vectorial"],a:0,e:"Si no, circulan corrientes entre ellos y se reparte mal la carga."},
+{m:4,q:"El arranque estrella-triángulo de un motor de inducción reduce la corriente de arranque a aproximadamente:",o:["1/2","1/3","1/√3 del par","No la reduce"],a:1,e:"La corriente y el par de arranque se reducen a 1/3 respecto al arranque directo en triángulo."},
+{m:4,q:"Un variador de frecuencia controla la velocidad de un motor de inducción variando:",o:["La frecuencia y la tensión (relación V/f constante)","Solo la corriente","El número de polos físicamente","La temperatura"],a:0,e:"Mantener V/f constante conserva el flujo magnético; ahorra energía en bombas y ventiladores."},
+{m:4,q:"En bombas y ventiladores, la potencia varía con la velocidad según:",o:["Lineal","El cuadrado","El cubo (leyes de afinidad)","No depende"],a:2,e:"Reducir 20% la velocidad reduce la potencia a ~51% (0,8³): gran potencial de eficiencia con variadores."},
+{m:4,q:"La turbina adecuada para gran altura de caída y bajo caudal es:",o:["Pelton","Kaplan","Bulbo","Francis de baja caída"],a:0,e:"Kaplan/bulbo: baja caída y gran caudal; Francis: caídas medias."},
+{m:4,q:"La eficiencia típica de una central de ciclo combinado a gas natural es:",o:["20–25%","35–40%","55–62%","90%"],a:2,e:"El ciclo simple (turbina a gas sola) ronda 35–40%."},
+{m:4,q:"El «heat rate» de una central térmica indica:",o:["Energía térmica de combustible necesaria por kWh generado (menor = más eficiente)","La temperatura del vapor","La velocidad del rotor","El precio del combustible"],a:0,e:"Es el inverso de la eficiencia: p. ej., 3 600 kJ/kWh equivaldría a 100% de eficiencia."},
+{m:4,q:"El factor de planta se define como:",o:["Energía generada en un periodo / (potencia instalada × horas del periodo)","Potencia activa/aparente","Potencia máxima/promedio","Horas de mantenimiento"],a:0,e:"Indica el grado de utilización de la capacidad."},
+{m:4,q:"El dispositivo semiconductor controlado más usado en inversores de media potencia (solares, variadores) es:",o:["IGBT","Diodo","Triac doméstico","Válvula de vacío"],a:0,e:"Combina control por tensión (como MOSFET) y alta capacidad de corriente. Los tiristores (SCR) se usan en HVDC clásico y rectificadores de gran potencia."},
+{m:4,q:"Un rectificador convierte:",o:["AC en DC","DC en AC","AC en AC de otra frecuencia","DC en DC"],a:0,e:"Inversor: DC→AC; chopper/convertidor DC-DC (buck, boost): DC→DC; cicloconversor: AC→AC."},
+{m:4,q:"Un convertidor «boost» (elevador):",o:["Eleva la tensión DC de salida respecto a la entrada","Reduce la tensión DC","Convierte AC en DC","Invierte la polaridad siempre"],a:0,e:"El «buck» reduce. Ambos se usan en MPPT de sistemas fotovoltaicos."},
+{m:4,q:"La técnica PWM en inversores consiste en:",o:["Modular el ancho de los pulsos para sintetizar una onda de salida de tensión/frecuencia deseadas","Aumentar la frecuencia de red","Medir potencia","Proteger contra rayos"],a:0,e:"Pulse Width Modulation."},
+{m:4,q:"Un rectificador trifásico de 6 pulsos genera principalmente armónicos de orden:",o:["2, 4, 6","5, 7, 11, 13 (6k ± 1)","3, 9, 15","Solo el 50"],a:1,e:"Un rectificador de 12 pulsos cancela el 5.º y 7.º."},
+{m:4,q:"El THD (distorsión armónica total) mide:",o:["El contenido armónico de una señal respecto a la fundamental","La potencia de cortocircuito","El factor de planta","La inercia"],a:0,e:"Los armónicos causan calentamiento, resonancias y mal funcionamiento de equipos; se mitigan con filtros."},
+{m:4,q:"En un controlador PID, la acción integral:",o:["Elimina el error en estado estacionario","Anticipa el error","Solo amplifica","Introduce ruido"],a:0,e:"P: respuesta proporcional al error; I: elimina el error estacionario; D: anticipa y amortigua."},
+{m:4,q:"La acción derivativa de un PID:",o:["Responde a la velocidad de cambio del error, mejorando el amortiguamiento","Elimina el error estacionario","Es una acción de apagado","No tiene efecto"],a:0,e:"Sensible al ruido; suele filtrarse."},
+{m:4,q:"Un sistema de control en lazo cerrado se caracteriza por:",o:["Usar realimentación: compara la salida medida con la referencia","No medir la salida","Operar solo manualmente","No tener actuador"],a:0,e:"Corrige perturbaciones; el lazo abierto no las corrige."},
+{m:4,q:"El criterio de Routh-Hurwitz permite:",o:["Determinar la estabilidad de un sistema lineal sin calcular sus raíces","Medir la frecuencia","Calcular cortocircuitos","Calcular tarifas"],a:0,e:"Analiza los cambios de signo en la primera columna del arreglo de Routh."},
+{m:4,q:"En el diagrama de Bode, el margen de fase indica:",o:["Cuánto retardo de fase adicional tolera el sistema antes de volverse inestable","La potencia máxima","El error estacionario","La frecuencia de red"],a:0,e:"Se mide a la frecuencia de cruce de ganancia (0 dB)."},
+{m:4,q:"Un PLC es:",o:["Un controlador lógico programable para automatización industrial","Un tipo de cable","Una línea de transmisión","Un pararrayos"],a:0,e:"Lenguajes de la IEC 61131-3: Ladder (LD), FBD, ST, IL, SFC."},
+{m:4,q:"¿Qué lenguaje NO forma parte de la IEC 61131-3?",o:["Ladder (LD)","Texto estructurado (ST)","Diagrama de bloques de funciones (FBD)","HTML"],a:3,e:"Los cinco lenguajes estándar: LD, FBD, ST, IL y SFC."},
+{m:4,q:"La RTU en un sistema SCADA es:",o:["Unidad terminal remota que adquiere datos de campo y ejecuta mandos","Un relé térmico","Un transformador","Una turbina"],a:0,e:"La HMI es la interfaz hombre-máquina; el IED es el dispositivo electrónico inteligente (relés, controladores)."},
+{m:4,q:"Un sistema mecatrónico integra:",o:["Mecánica, electrónica, control e informática","Solo electricidad","Solo hidráulica","Solo software"],a:0,e:"Ejemplos: reguladores de velocidad de turbinas, seguidores solares, mecanismos de interruptores."},
+{m:4,q:"Un sensor RTD (Pt100) mide:",o:["Temperatura por variación de la resistencia","Corriente","Presión","Velocidad del viento"],a:0,e:"Pt100 = 100 Ω a 0 °C. Termopares miden temperatura por efecto Seebeck."},
+{m:4,q:"Los transformadores de corriente (TC) y de tensión (TT) se usan para:",o:["Reducir corriente y tensión a valores normalizados (p. ej., 1 o 5 A; 100–120 V) para medición y protección","Elevar tensión para transmitir","Almacenar energía","Generar energía"],a:0,e:"Nunca se debe abrir el secundario de un TC en servicio: aparecen sobretensiones peligrosas."},
+{m:4,q:"Requisitos fundamentales de un sistema de protección:",o:["Selectividad, sensibilidad, rapidez, confiabilidad (seguridad y dependabilidad)","Belleza y bajo costo","Solo rapidez","Solo sensibilidad"],a:0,e:"Selectividad: aislar solo la zona en falla."},
+{m:4,q:"La función ANSI 87 corresponde a:",o:["Protección diferencial","Sobrecorriente","Distancia","Recierre"],a:0,e:"Compara corrientes de entrada y salida de una zona (transformadores, generadores, barras, líneas)."},
+{m:4,q:"La función ANSI 21 corresponde a:",o:["Protección de distancia (impedancia)","Diferencial","Subtensión","Frecuencia"],a:0,e:"Principal protección de líneas de transmisión."},
+{m:4,q:"Las funciones ANSI 50 y 51 son:",o:["Sobrecorriente instantánea (50) y temporizada (51)","Diferencial y distancia","Tensión y frecuencia","Recierre y sincronismo"],a:0,e:"50N/51N: para corriente de tierra (residual)."},
+{m:4,q:"La función ANSI 79 es:",o:["Recierre automático","Sobretensión","Interruptor","Frecuencia"],a:0,e:"La mayoría de fallas en líneas aéreas son transitorias, por lo que el recierre restablece el servicio rápidamente."},
+{m:4,q:"La función ANSI 81 es:",o:["Protección por frecuencia (sub/sobrefrecuencia)","Distancia","Diferencial","Buchholz"],a:0,e:"Usada en los esquemas de rechazo de carga (ERACMF)."},
+{m:4,q:"La función ANSI 52 identifica:",o:["Interruptor de potencia de AC","Relé de distancia","Medidor","Seccionador"],a:0,e:"Otras: 89 seccionador, 86 relé de bloqueo, 25 verificación de sincronismo, 67 sobrecorriente direccional, 27/59 sub/sobretensión."},
+{m:4,q:"La función ANSI 67 es:",o:["Sobrecorriente direccional","Diferencial","Térmico","Pérdida de excitación"],a:0,e:"Útil en redes malladas o con alimentación desde ambos extremos."},
+{m:4,q:"El relé Buchholz (ANSI 63) protege:",o:["Transformadores en aceite, detectando gases o flujo brusco de aceite por fallas internas","Líneas aéreas","Motores DC","Paneles solares"],a:0,e:"Detecta fallas incipientes (gases) y severas (flujo de aceite)."},
+{m:4,q:"La zona 1 de una protección de distancia típicamente cubre:",o:["80–85% de la línea, sin retardo intencional","150% de la línea con 1 s","Solo la barra","El 10% de la línea"],a:0,e:"No se ajusta al 100% por errores de TC/TT e impedancia; la zona 2 (~120%) y la zona 3 dan respaldo con retardo."},
+{m:4,q:"La función ANSI 32 protege a un generador contra:",o:["Potencia inversa (motorización)","Sobrevelocidad por rayos","Humedad","Armónicos"],a:0,e:"Evita que el generador funcione como motor ante una falla de la máquina motriz."},
+{m:4,q:"La función ANSI 50BF corresponde a:",o:["Falla de interruptor (breaker failure)","Bateria floja","Barra fría","Bajo flujo"],a:0,e:"Si el interruptor no abre, dispara los interruptores adyacentes."},
+{m:4,q:"La función ANSI 46 en generadores protege contra:",o:["Corriente de secuencia negativa (desbalance), que calienta el rotor","Sobretensión","Baja frecuencia","Fuego"],a:0,e:"El desbalance induce corrientes de doble frecuencia en el rotor."},
+{m:4,q:"Un seccionador se diferencia de un interruptor en que:",o:["No está diseñado para abrir bajo carga ni interrumpir corrientes de falla; da corte visible","Interrumpe cortocircuitos","Es automático","Es más grande"],a:0,e:"El interruptor (52) sí interrumpe corrientes de carga y de falla."},
+{m:4,q:"El medio de extinción del arco más usado en interruptores de alta tensión es:",o:["Gas SF₆","Agua","Aire comprimido en todos los casos","Arena"],a:0,e:"En media tensión es común el vacío. El SF₆ tiene alto potencial de calentamiento global, por lo que se buscan alternativas."},
+{m:4,q:"La función del pararrayos (descargador de sobretensiones) es:",o:["Limitar sobretensiones de origen atmosférico o de maniobra desviándolas a tierra","Medir la energía","Regular la frecuencia","Compensar reactiva"],a:0,e:"Típicamente de óxido de zinc (ZnO), sin explosores."},
+{m:4,q:"El objetivo de la puesta a tierra en subestaciones es:",o:["Limitar tensiones de paso y de toque, y dar camino a corrientes de falla","Aumentar la tensión","Reducir la frecuencia","Almacenar energía"],a:0,e:"Se diseña según IEEE 80."},
+{m:4,q:"Un sistema con neutro sólidamente aterrado, ante una falla monofásica:",o:["Produce altas corrientes de falla, fácilmente detectables","No produce corriente","Produce sobretensiones permanentes muy altas","Siempre sigue operando"],a:0,e:"El neutro aislado da corrientes bajas pero sobretensiones en fases sanas."},
+{m:4,q:"La «inercia» del sistema eléctrico la aportan principalmente:",o:["Las masas rotantes de los generadores síncronos","Los inversores fotovoltaicos","Los cables","Los medidores"],a:0,e:"Limita la tasa de cambio de frecuencia (RoCoF) ante desbalances."},
+{m:4,q:"La compensación reactiva en derivación con reactores se usa para:",o:["Controlar sobretensiones en líneas largas en baja carga","Aumentar la corriente de falla","Elevar la tensión en punta","Reducir la frecuencia"],a:0,e:"Contrarresta la reactiva capacitiva de la línea (efecto Ferranti)."},
+{m:4,q:"El criterio N-1 en planificación y operación significa:",o:["El sistema debe soportar la salida de un elemento sin violar límites ni perder carga","Operar con un generador menos siempre","Tener un solo operador","Usar una sola línea"],a:0,e:"Criterio de seguridad básico del COES y de la planificación de la transmisión."}
+];
+
+// ===================== LÓGICA =====================
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let S=store.get("peuMinemStats",{}); // id -> {ok, ko, known}
+const save=()=>store.set("peuMinemStats",S);
+D.forEach((d,i)=>d.id=i);
+const st=i=>S[i]||(S[i]={ok:0,ko:0,known:false});
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const tag=m=>`<span class="tag t${m}">${MODS[m]}</span>`;
+const letters="ABCD";
+
+// tabs
+let view="plan";
+$("tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;view=b.dataset.v;
+  document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));
+  ["plan","flash","quiz","exam","stats"].forEach(v=>$("v-"+v).classList.toggle("hidden",v!==view));
+  if(view==="stats")renderStats(); if(view==="plan")renderPlan(); if(view==="flash")fBuild(); if(view==="quiz")qBuild();};
+
+// module selects
+["fMod","qMod"].forEach(id=>{$(id).innerHTML=`<option value="0">Todos los módulos (${D.length})</option>`+[1,2,3,4].map(m=>`<option value="${m}">${MODS[m]} (${D.filter(d=>d.m==m).length})</option>`).join("")});
+
+function pool(mod,set){let p=D.filter(d=>mod==0||d.m==mod);if(set==="pend"){const q=p.filter(d=>!st(d.id).known);p=q.length?q:p}return p}
+
+// ---------- plan ----------
+const PLAN=[
+["Día 1","Módulo 1 — estructura del sector, SEIN, LCE (25844) y Ley 28832.","1"],
+["Día 2","Módulo 1 — COES, OSINERGMIN, MINEM, DGE/DGER/DGEE/DGAAE y títulos habilitantes. Práctica de M1 completa.","1"],
+["Día 3","Módulo 2 — Invierte.pe, electrificación rural (Ley 28749, PNER), IGA, participación ciudadana y gestión social.","2"],
+["Día 4","Módulo 3 — Eficiencia (27345), RER (D.L. 1002), generación distribuida, BESS y SMR.","3"],
+["Día 5","Módulo 3 — Electromovilidad, hidrógeno verde (31992) y smart grids. Módulo 4 — sistemas de potencia.","3"],
+["Día 6","Módulo 4 — máquinas, electrónica de potencia, control y protecciones (códigos ANSI).","4"],
+["Día 7","Repaso de pendientes en todos los módulos + 2 simulacros de 40 preguntas. Meta: ≥ 80%.","0"]];
+function renderPlan(){
+  $("sumMods").innerHTML=[1,2,3,4].map(m=>{const p=D.filter(d=>d.m==m),k=p.filter(d=>st(d.id).known).length;
+    return `<div class="stat">${tag(m)}<div class="n">${k}/${p.length}</div><div class="small">dominadas</div><div class="prog"><i style="width:${100*k/p.length}%"></i></div></div>`}).join("");
+  $("planList").innerHTML=PLAN.map(([d,t,m])=>`<div class="day"><h3>${d}</h3><p>${t}</p><div style="margin-top:8px"><button class="btn" data-m="${m}" data-go="flash">Flashcards</button> <button class="btn" data-m="${m}" data-go="quiz">Práctica</button></div></div>`).join("");
+}
+$("planList").onclick=e=>{const b=e.target.closest("button[data-go]");if(!b)return;
+  const v=b.dataset.go;$(v==="flash"?"fMod":"qMod").value=b.dataset.m;document.querySelector(`#tabs button[data-v="${v}"]`).click();};
+
+// ---------- flashcards ----------
+let F=[],fi=0,flipped=false;
+function fBuild(){F=pool(+$("fMod").value,$("fSet").value);fi=0;flipped=false;fRender()}
+function fRender(){
+  if(!F.length){$("fCard").innerHTML="<p>No hay tarjetas.</p>";return}
+  const d=F[fi];$("fCount").textContent=`Tarjeta ${fi+1} de ${F.length}`;$("fProg").style.width=(100*(fi+1)/F.length)+"%";
+  $("fCard").innerHTML=`<div>${tag(d.m)}${st(d.id).known?' <span class="small">✓ dominada</span>':''}</div><p class="q">${esc(d.q)}</p>`+
+   (flipped?`<div class="ans"><b>${esc(d.o[d.a])}</b><div class="exp">${esc(d.e)}</div></div>`:`<p class="hint">Piensa tu respuesta y toca para voltear (Espacio)</p>`);
+  $("fPrev").disabled=fi===0;
+}
+$("fCard").onclick=()=>{flipped=!flipped;fRender()};
+function fNext(){if(fi<F.length-1){fi++;flipped=false;fRender()}else{$("fCard").innerHTML=`<p class="q">¡Terminaste este mazo!</p><p class="small">Cambia a «Solo pendientes» para repasar las que no sabías.</p>`}}
+$("fPrev").onclick=()=>{if(fi>0){fi--;flipped=false;fRender()}};
+$("fYes").onclick=()=>{if(!F.length)return;const s=st(F[fi].id);s.known=true;s.ok++;save();fNext()};
+$("fNo").onclick=()=>{if(!F.length)return;const s=st(F[fi].id);s.known=false;s.ko++;save();fNext()};
+$("fShuffle").onclick=()=>{F=shuffle(F);fi=0;flipped=false;fRender()};
+$("fMod").onchange=$("fSet").onchange=fBuild;
+
+// ---------- práctica ----------
+let Q=[],qi=0,qok=0,qDone=false,qOrder=[];
+function qBuild(){Q=shuffle(pool(+$("qMod").value,$("qSet").value));qi=0;qok=0;qRender()}
+function qRender(){
+  if(qi>=Q.length){$("qCard").innerHTML=`<p class="q">Resultado: ${qok}/${Q.length} (${Math.round(100*qok/Math.max(1,Q.length))}%)</p><button class="btn primary" onclick="qBuild()">Otra ronda</button>`;$("qProg").style.width="100%";return}
+  const d=Q[qi];qDone=false;qOrder=shuffle([0,1,2,3]);
+  $("qCount").textContent=`Pregunta ${qi+1} de ${Q.length} · aciertos ${qok}`;$("qProg").style.width=(100*qi/Q.length)+"%";
+  $("qCard").innerHTML=`${tag(d.m)}<p class="q">${esc(d.q)}</p><div class="opts">${qOrder.map((o,k)=>`<button class="opt" data-o="${o}">${letters[k]}) ${esc(d.o[o])}</button>`).join("")}</div><div id="qFb"></div>`;
+}
+$("qCard").onclick=e=>{const b=e.target.closest(".opt");if(!b||qDone)return;qAnswer(+b.dataset.o)};
+function qAnswer(o){const d=Q[qi];qDone=true;const s=st(d.id);const ok=o===d.a;
+  if(ok){qok++;s.ok++;s.known=true}else{s.ko++;s.known=false}save();
+  document.querySelectorAll("#qCard .opt").forEach(b=>{b.disabled=true;const v=+b.dataset.o;if(v===d.a)b.classList.add("right");else if(v===o)b.classList.add("wrong")});
+  $("qFb").innerHTML=`<div class="exp" style="margin-top:12px"><b>${ok?"✓ Correcto.":"✗ Incorrecto."}</b> ${esc(d.e)}</div><div class="row"><span></span><button class="btn primary" id="qNext">Siguiente →</button></div>`;
+  $("qNext").onclick=()=>{qi++;qRender()};}
+$("qRestart").onclick=qBuild;$("qMod").onchange=$("qSet").onchange=qBuild;
+
+// ---------- simulacro ----------
+let E=[],ei=0,eAns=[],eTimer=null,eLeft=0,eOrd=[];
+$("eStart").onclick=()=>{const n=+$("eN").value;const all=shuffle(D);
+  // proporcional por módulo
+  E=[];[1,2,3,4].forEach(m=>{const p=all.filter(d=>d.m==m);E.push(...p.slice(0,Math.round(n*p.length/D.length)))});
+  E=shuffle(E).slice(0,n);ei=0;eAns=[];eOrd=E.map(()=>shuffle([0,1,2,3]));
+  $("eIntro").classList.add("hidden");$("eRes").classList.add("hidden");$("eRun").classList.remove("hidden");
+  const t=+$("eT").value;clearInterval(eTimer);$("eTimer").textContent="";
+  if(t){eLeft=t*E.length;tick();eTimer=setInterval(()=>{eLeft--;tick();if(eLeft<=0)eFinish()},1000)}
+  eRender();};
+function tick(){const m=Math.floor(eLeft/60),s=eLeft%60;$("eTimer").textContent=`⏱ ${m}:${String(s).padStart(2,"0")}`}
+function eRender(){const d=E[ei];$("eCount").textContent=`Pregunta ${ei+1} de ${E.length}`;$("eProg").style.width=(100*ei/E.length)+"%";
+  $("eCard").innerHTML=`${tag(d.m)}<p class="q">${esc(d.q)}</p><div class="opts">${eOrd[ei].map((o,k)=>`<button class="opt" data-o="${o}">${letters[k]}) ${esc(d.o[o])}</button>`).join("")}</div>`;}
+$("eCard").onclick=e=>{const b=e.target.closest(".opt");if(!b)return;eAns[ei]=+b.dataset.o;ei++;if(ei>=E.length)eFinish();else eRender()};
+function eFinish(){clearInterval(eTimer);$("eRun").classList.add("hidden");
+  let ok=0;const byM={1:[0,0],2:[0,0],3:[0,0],4:[0,0]};
+  E.forEach((d,i)=>{const r=eAns[i]===d.a;if(r)ok++;byM[d.m][1]++;if(r)byM[d.m][0]++;const s=st(d.id);if(r){s.ok++;s.known=true}else{s.ko++;s.known=false}});save();
+  const hist=store.get("peuMinemExams",[]);hist.push({f:new Date().toLocaleDateString("es-PE"),ok,n:E.length});store.set("peuMinemExams",hist.slice(-20));
+  const wrong=E.map((d,i)=>({d,a:eAns[i]})).filter(x=>x.a!==x.d.a);
+  $("eRes").innerHTML=`<div class="panel"><p class="q">Puntaje: ${ok}/${E.length} — ${Math.round(100*ok/E.length)}%</p>
+   <div class="grid" style="margin:10px 0">${[1,2,3,4].filter(m=>byM[m][1]).map(m=>`<div class="stat">${tag(m)}<div class="n">${byM[m][0]}/${byM[m][1]}</div></div>`).join("")}</div>
+   <button class="btn primary" id="eAgain">Nuevo simulacro</button></div>
+   ${wrong.length?`<h3 style="margin:18px 0 8px">Revisión de errores (${wrong.length})</h3>`:""}
+   ${wrong.map(({d,a})=>`<div class="panel" style="margin-bottom:10px">${tag(d.m)}<p class="q" style="font-size:1rem">${esc(d.q)}</p>
+     ${a!==undefined?`<div class="small">Tu respuesta: <span style="color:var(--bad)">${esc(d.o[a])}</span></div>`:`<div class="small">Sin responder</div>`}
+     <div class="ans"><b>${esc(d.o[d.a])}</b><div class="exp">${esc(d.e)}</div></div></div>`).join("")}`;
+  $("eRes").classList.remove("hidden");
+  $("eAgain").onclick=()=>{$("eRes").classList.add("hidden");$("eIntro").classList.remove("hidden")};}
+
+// ---------- progreso ----------
+function renderStats(){
+  const k=D.filter(d=>st(d.id).known).length,ok=D.reduce((a,d)=>a+st(d.id).ok,0),ko=D.reduce((a,d)=>a+st(d.id).ko,0);
+  const hard=D.filter(d=>st(d.id).ko>0).sort((a,b)=>st(b.id).ko-st(a.id).ko).slice(0,8);
+  const hist=store.get("peuMinemExams",[]);
+  $("statGrid").innerHTML=`<div class="stat"><div class="small">Dominadas</div><div class="n">${k}/${D.length}</div><div class="prog"><i style="width:${100*k/D.length}%"></i></div></div>
+   <div class="stat"><div class="small">Precisión total</div><div class="n">${ok+ko?Math.round(100*ok/(ok+ko)):0}%</div><div class="small">${ok} aciertos · ${ko} errores</div></div>
+   <div class="stat"><div class="small">Simulacros</div><div class="n">${hist.length}</div><div class="small">${hist.slice(-5).map(h=>`${h.f}: ${Math.round(100*h.ok/h.n)}%`).join("<br>")||"Aún ninguno"}</div></div>
+   <div class="stat" style="grid-column:1/-1"><div class="small">Preguntas que más fallas</div>${hard.length?hard.map(d=>`<div style="margin-top:6px">• ${esc(d.q)} <span class="small">(${st(d.id).ko}✗)</span></div>`).join(""):'<div class="small">Sin datos todavía.</div>'}</div>`;
+}
+$("reset").onclick=()=>{if(confirm("¿Borrar todo el progreso?")){S={};save();store.set("peuMinemExams",[]);renderStats()}};
+
+// atajos
+document.addEventListener("keydown",e=>{if(e.target.tagName==="SELECT")return;
+  if(view==="flash"){if(e.key===" "){e.preventDefault();flipped=!flipped;fRender()}else if(e.key==="ArrowRight")fNext();else if(e.key==="ArrowLeft")$("fPrev").click()}
+  else if(view==="quiz"){const n=+e.key;if(n>=1&&n<=4&&!qDone&&qi<Q.length)qAnswer(qOrder[n-1]);else if((e.key==="ArrowRight"||e.key==="Enter")&&qDone&&$("qNext"))$("qNext").click()}
+  else if(view==="exam"&&!$("eRun").classList.contains("hidden")){const n=+e.key;if(n>=1&&n<=4){eAns[ei]=eOrd[ei][n-1];ei++;if(ei>=E.length)eFinish();else eRender()}}});
+
+renderPlan();
+</script>
+</body>
+</html>
