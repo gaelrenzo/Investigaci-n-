@@ -1,8 +1,3 @@
----
-toc-title: "Índice"
-lang: es-PE
----
-
 # Resumen
 
 Las articulaciones de robots de bajo costo suelen moverse con motores DC y controladores PID ajustados por Ziegler–Nichols o por prueba y error, lo que produce sobreimpulsos y oscilaciones. Este estudio es un experimento por simulación: se modeló en Python la articulación (motorreductor de 12 V con retardo, saturación, fricción, resolución del encoder y variación aleatoria de la planta entre corridas) y se aplicó un diseño factorial 2³ (Kp, Ki y Kd) con tres réplicas y cuatro puntos centrales ante un escalón de 90°. Se midieron el sobreimpulso, el tiempo de establecimiento y el IAE, se ajustaron modelos de regresión múltiple y la sintonía resultante se comparó con la de Ziegler–Nichols mediante la prueba t de Welch. Las tres ganancias y sus interacciones dobles resultaron significativas (p < 0,05), con R² ajustado de 0,98 a 0,99. La sintonía Kp = 25, Ki = 0, Kd = 1,2 redujo el IAE en 55 % y el sobreimpulso de 15,5 % a menos de 1 %, y mantuvo el sobreimpulso por debajo de 5 % en 98 de 100 plantas con K y τ variados en ±30 %.
@@ -76,11 +71,7 @@ En la UNA Puno, Roque Calsin y Tipula Tipula (2018) construyeron para el laborat
 
 ## 2.3 Bases teóricas
 
-**Modelo del motor DC.** Si se desprecia la inductancia de armadura, la posición angular θ de un motor DC responde a la tensión aplicada V según
-
-G(s) = θ(s) / V(s) = K / \[s (τs + 1)\]
-
-donde K es la ganancia de velocidad (rad/(V·s)) y τ la constante de tiempo mecánica (s). El polo en el origen indica que la planta ya integra: un escalón de tensión produce una rampa de posición.
+**Modelo del motor DC.** La articulación se representa con el modelo de un motor DC con reductor, cuya posición responde a la tensión aplicada. El desarrollo completo, desde las ecuaciones físicas hasta la ecuación del lazo cerrado, está en 2.4.
 
 **Controlador PID.** La tensión que se envía al motor es u(t) = Kp·e(t) + Ki·∫e(t)dt + Kd·de(t)/dt, con e(t) el error de posición. Kp acelera la respuesta, Ki elimina el error en régimen permanente frente a cargas, y Kd amortigua las oscilaciones. En la práctica la derivada se filtra y el integrador necesita antiwindup, porque el puente H satura en ±12 V.
 
@@ -89,6 +80,93 @@ donde K es la ganancia de velocidad (rad/(V·s)) y τ la constante de tiempo mec
 **Indicadores de desempeño.** Se usan tres: el sobreimpulso máximo Mp (%), el tiempo de establecimiento ts al 2 % (s) y la integral del error absoluto IAE = ∫|e(t)|dt (rad·s), que resume en un solo número qué tan rápido y qué tan limpio llega el brazo a la posición pedida (Ogata, 2010).
 
 **Diseño factorial 2^k.** Cada factor se prueba en dos niveles, codificados como −1 y +1, y se corren todas las combinaciones. Con réplicas se estima el error puro, y los puntos centrales permiten probar si hay curvatura. El análisis de varianza (ANOVA) indica qué efectos principales e interacciones son significativos, y la regresión múltiple da una ecuación para predecir la respuesta dentro de la región estudiada (Montgomery, 2017).
+
+## 2.4 Modelo matemático del sistema
+
+El modelo se arma en cuatro pasos: las ecuaciones físicas del motor, su función de transferencia, la ley del controlador y la ecuación del lazo cerrado. El último paso es el que explica con números por qué cada ganancia cambia la respuesta del brazo.
+
+**Paso 1: ecuaciones del motor DC.** El circuito de armadura y el eje cumplen
+
+::: {custom-style="Ecuacion"}
+V(t) = R·i(t) + L·di/dt + Kb·ω(t)
+:::
+
+::: {custom-style="Ecuacion"}
+J·dω/dt + b·ω(t) = Kt·i(t) − Tf
+:::
+
+::: {custom-style="Ecuacion"}
+dθ/dt = ω(t)
+:::
+
+donde V es la tensión aplicada (V), i la corriente (A), ω la velocidad (rad/s), θ la posición (rad), R y L la resistencia y la inductancia de armadura, Kb la constante de fuerza contraelectromotriz, Kt la constante de par, J la inercia del eje con el reductor y el eslabón, b la fricción viscosa y Tf el par de fricción de Coulomb. Todas las magnitudes se refieren al eje de salida del reductor.
+
+**Paso 2: función de transferencia.** En un motorreductor pequeño la constante de tiempo eléctrica L/R es mucho menor que la mecánica, así que se toma L ≈ 0. Al despejar i de la primera ecuación y reemplazarla en la segunda queda τ·dω/dt + ω = K·V, con
+
+::: {custom-style="Ecuacion"}
+K = Kt / (R·b + Kt·Kb)   y   τ = R·J / (R·b + Kt·Kb)
+:::
+
+Con la transformada de Laplace y condiciones iniciales nulas se obtiene
+
+::: {custom-style="Ecuacion"}
+G(s) = θ(s) / V(s) = K / [s (τs + 1)]
+:::
+
+con K = 0,90 rad/(V·s) y τ = 0,08 s. En la práctica, K indica que con 12 V el eslabón gira a 0,90 × 12 = 10,8 rad/s (unos 103 rpm), y τ que tarda 0,08 s en alcanzar el 63 % de esa velocidad. El factor 1/s indica que la planta ya integra: mientras haya tensión, la posición sigue avanzando. A este modelo se le agregan un retardo de 10 ms, la saturación de ±12 V, la fricción de Coulomb (equivalente a 0,02 V) y la resolución del encoder (0,27°).
+
+**Paso 3: ley de control.** El controlador discreto calcula, cada Ts = 5 ms,
+
+::: {custom-style="Ecuacion"}
+e_k = θref − θ_k
+:::
+
+::: {custom-style="Ecuacion"}
+u_k = Kp·e_k + Ki·Ts·Σ e_j + Kd·d_k
+:::
+
+::: {custom-style="Ecuacion"}
+d_k = [d_(k−1) + N·(e_k − e_(k−1))] / (1 + N·Ts),   N = 20
+:::
+
+donde d_k es la derivada del error, filtrada para no amplificar el ruido del encoder. Si u_k pasa de ±12 V se recorta, y el integrador deja de acumular mientras dure la saturación (antiwindup).
+
+**Paso 4: lazo cerrado.** Con Ki = 0, y sin el retardo, el filtro ni la saturación, el polinomio característico del lazo es
+
+::: {custom-style="Ecuacion"}
+τ·s² + (1 + K·Kd)·s + K·Kp = 0
+:::
+
+que corresponde a un sistema de segundo orden con frecuencia natural y factor de amortiguamiento
+
+::: {custom-style="Ecuacion"}
+ωn = √(K·Kp / τ)   y   ζ = (1 + K·Kd) / (2·√(τ·K·Kp))
+:::
+
+y un sobreimpulso aproximado Mp ≈ 100·e^(−ζπ/√(1−ζ²)) % cuando ζ < 1 (Ogata, 2010). Estas fórmulas explican lo que mide el experimento: Kp aumenta ωn, así que el brazo responde más rápido, pero reduce ζ, así que oscila más; Kd aumenta ζ sin cambiar ωn, así que amortigua. Con Ki distinto de cero el polinomio pasa a tercer orden,
+
+::: {custom-style="Ecuacion"}
+τ·s³ + (1 + K·Kd)·s² + K·Kp·s + K·Ki = 0
+:::
+
+y, por el criterio de Routh–Hurwitz, el lazo solo es estable si Ki < (1 + K·Kd)·Kp/τ. Cuanto más se acerca Ki a ese límite, más oscila la respuesta; por eso Ki aumenta el sobreimpulso.
+
+La tabla siguiente compara el sobreimpulso que predice la fórmula con el que da la simulación completa con la planta nominal (sin variación entre corridas), para los tratamientos con Ki = 0. Las diferencias vienen del retardo, del filtro de la derivada y de la saturación, que la fórmula no incluye, pero las tendencias coinciden.
+
+::: {custom-style="TablaNumero"}
+Tabla 1
+:::
+
+::: {custom-style="TablaTitulo"}
+Sobreimpulso que predice el modelo de segundo orden frente al simulado con la planta nominal (Ki = 0)
+:::
+
+| Kp | Kd | ωn (rad/s) | ζ | Mp con la fórmula (%) | Mp simulado (%) |
+| --- | --- | --- | --- | --- | --- |
+| 10 | 0,3 | 10,6 | 0,75 | 2,9 | 3,8 |
+| 25 | 0,3 | 16,8 | 0,47 | 18,5 | 18,4 |
+| 10 | 1,2 | 10,6 | 1,23 | 0 (no oscila) | 0,0 |
+| 25 | 1,2 | 16,8 | 0,78 | 2,1 | 1,0 |
 
 # 3. Fase metodológica
 
@@ -102,7 +180,7 @@ donde K es la ganancia de velocidad (rad/(V·s)) y τ la constante de tiempo mec
 ## 3.2 Variables y operacionalización
 
 ::: {custom-style="TablaNumero"}
-Tabla 1
+Tabla 2
 :::
 
 ::: {custom-style="TablaTitulo"}
@@ -134,7 +212,7 @@ Operacionalización de variables
 ## 3.5 Técnicas e instrumentos
 
 ::: {custom-style="TablaNumero"}
-Tabla 2
+Tabla 3
 :::
 
 ::: {custom-style="TablaTitulo"}
@@ -152,19 +230,19 @@ Técnicas e instrumentos de recolección de datos
 
 ## 4.1 Montaje virtual y condiciones de simulación
 
-El experimento se realiza por completo en simulación. Se modela una articulación de un grado de libertad: un eslabón fijo al eje de un motorreductor de 12 V que gira en un plano horizontal, para que la gravedad no actúe como carga. La planta es G(s) = 0,90 / \[s (0,08 s + 1)\], que corresponde a un motorreductor de unas 100 rpm a 12 V, con 10 ms de retardo de cómputo y PWM, fricción de Coulomb equivalente a 0,02 V y un encoder de 1320 pulsos por vuelta (0,27°). El controlador es un PID discreto con periodo de muestreo Ts = 5 ms, tensión limitada a ±12 V, derivada con filtro de primer orden (N = 20) e integración condicional como antiwindup. Cada corrida parte de 0°, recibe un escalón de 90° y se registra durante 3 s; el modelo se integra con un paso de 0,5 ms.
+El experimento se realiza por completo en simulación, con el modelo matemático de 2.4. Se modela una articulación de un grado de libertad: un eslabón fijo al eje de un motorreductor de 12 V que gira en un plano horizontal, para que la gravedad no actúe como carga. La planta es G(s) = 0,90 / \[s (0,08 s + 1)\], que corresponde a un motorreductor de unas 100 rpm a 12 V, con 10 ms de retardo de cómputo y PWM, fricción de Coulomb equivalente a 0,02 V y un encoder de 1320 pulsos por vuelta (0,27°). El controlador es un PID discreto con periodo de muestreo Ts = 5 ms, tensión limitada a ±12 V, derivada con filtro de primer orden (N = 20) e integración condicional como antiwindup. Cada corrida parte de 0°, recibe un escalón de 90° y se registra durante 3 s; el modelo se integra con un paso de 0,5 ms.
 
 ## 4.2 Diseño factorial 2³ con puntos centrales
 
 ::: {custom-style="TablaNumero"}
-Tabla 3
+Tabla 4
 :::
 
 ::: {custom-style="TablaTitulo"}
 Matriz del diseño factorial 2³ con puntos centrales
 :::
 
-| N.º | A: Kp (cod.) | B: Ki (cod.) | C: Kd (cod.) | Kp | Ki | Kd |
+| Tratamiento | A: Kp (cod.) | B: Ki (cod.) | C: Kd (cod.) | Kp | Ki | Kd |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | −1 | −1 | −1 | 10 | 0 | 0,3 |
 | 2 | +1 | −1 | −1 | 25 | 0 | 0,3 |
@@ -201,7 +279,7 @@ Todos los resultados de esta sección provienen del experimento por simulación 
 ## 5.1 Respuestas medias por tratamiento
 
 ::: {custom-style="TablaNumero"}
-Tabla 4
+Tabla 5
 :::
 
 ::: {custom-style="TablaTitulo"}
@@ -225,7 +303,7 @@ Respuestas medias por tratamiento
 Valores F y p de cada efecto (gl = 1 por efecto y 16 para el error).
 
 ::: {custom-style="TablaNumero"}
-Tabla 5
+Tabla 6
 :::
 
 ::: {custom-style="TablaTitulo"}
@@ -262,7 +340,7 @@ La búsqueda en malla dentro de la región dio como mejor punto Kp = 25, Ki = 0 
 ## 5.5 Comparación con Ziegler–Nichols
 
 ::: {custom-style="TablaNumero"}
-Tabla 6
+Tabla 7
 :::
 
 ::: {custom-style="TablaTitulo"}
@@ -282,7 +360,7 @@ La sintonía optimizada reduce el IAE en 55 % y el sobreimpulso en unos 15 punto
 Como el estudio no se valida en un motor físico, se comprobó si la ventaja de la sintonía optimizada depende de que el modelo sea exacto. Se simularon 100 plantas con K y τ sorteados de forma uniforme entre 70 % y 130 % de sus valores nominales (semilla 7), y en cada una se aplicaron las dos sintonías.
 
 ::: {custom-style="TablaNumero"}
-Tabla 7
+Tabla 8
 :::
 
 ::: {custom-style="TablaTitulo"}
@@ -300,7 +378,23 @@ Respuesta de las dos sintonías en 100 plantas con K y τ variados en ±30 %
 
 Con errores de hasta 30 % en los parámetros del motor, la sintonía optimizada siempre se estabiliza antes de 0,7 s y solo en 2 de las 100 plantas pasa ligeramente el límite de 5 % de sobreimpulso (máximo 5,5 %). Ziegler–Nichols nunca baja de 15 %. Por eso la conclusión de la comparación no depende de que el modelo sea exacto.
 
-## 5.7 Discusión
+## 5.7 Qué significan los resultados en la práctica
+
+Para un brazo que debe girar 90°, las cifras de las tablas se leen así:
+
+- **Sobreimpulso:** con Ziegler–Nichols el eslabón se pasa unos 14° (15,5 % de 90°) y llega hasta unos 104° antes de volver; si hubiera una pieza en 95°, la golpearía. Con la sintonía optimizada se pasa menos de 1° (0,82 %).
+- **Tiempo de establecimiento:** con la sintonía optimizada el brazo queda dentro de ±1,8° de la posición pedida (banda del 2 %) en 0,48 s. Con Ziegler–Nichols sigue oscilando a los 3 s, así que no podría empezar la siguiente tarea.
+- **IAE:** es el área entre la posición pedida y la real. Dividida entre los 90° (1,571 rad), equivale al tiempo que el brazo estaría atrasado todo el recorrido: 0,16 s con la sintonía optimizada frente a 0,36 s con Ziegler–Nichols.
+- **Efecto de Kd:** pasar Kd de 0,3 a 1,2 baja el sobreimpulso en promedio 8,8 puntos (dos veces el coeficiente −4,40), unos 8° menos de sobrepaso. En el modelo matemático es el aumento de ζ.
+- **Efecto de Ki:** pasar Ki de 0 a 20 sube el sobreimpulso en promedio 7,2 puntos, unos 6,5° más. Como la planta ya integra y el eslabón gira en horizontal, el término integral no hace falta.
+- **Interacción entre Kp y Kd:** subir Kp solo conviene si Kd también es alto. Con Kd = 0,3, pasar Kp de 10 a 25 eleva el sobreimpulso de 4,9 % a 17,7 %; con Kd = 1,2 lo deja en 3,0 % y además baja el tiempo de establecimiento de 0,89 s a 0,51 s.
+- **Valor p y F:** p < 0,05 significa que, si la ganancia no tuviera efecto, habría menos de 5 % de probabilidad de ver una diferencia así solo por la variación entre corridas. F indica cuántas veces es mayor el efecto que esa variación.
+
+**Uso de las ecuaciones de regresión.** Para predecir con ganancias reales se pasa primero a unidades codificadas: A = (Kp − 17,5)/7,5, B = (Ki − 10)/10 y C = (Kd − 0,75)/0,45. Por ejemplo, Kp = 20, Ki = 0 y Kd = 1,0 dan A = 0,33, B = −1 y C = 0,56, y las ecuaciones de 5.3 predicen IAE ≈ 0,299 rad·s y Mp ≈ 4,6 %. Las predicciones solo valen dentro de la región estudiada.
+
+**Regla práctica para el laboratorio.** Para un motorreductor parecido, conviene empezar con Kp = 25, Ki = 0 y Kd = 1,2. Si el eslabón trabaja en vertical y queda un error final por la gravedad, se agrega un Ki pequeño y se sube de a poco mientras el sobreimpulso siga por debajo de 5 %.
+
+## 5.8 Discusión
 
 El resultado coincide con Africa et al. (2023) y Fadel (2026): Ziegler–Nichols entrega ganancias demasiado agresivas para un motor DC con reductor, y hace falta un ajuste posterior. La diferencia es que aquí ese ajuste no se hace a mano, sino con un diseño factorial que además cuantifica cuánto pesa cada ganancia, en la línea de Fadel (2026) y Acosta Villamil et al. (2020). Los métodos de optimización como PSO o algoritmos genéticos (Rahayu et al., 2022; Suseno y Ma'arif, 2021) también encuentran buenas ganancias, pero no explican el efecto de cada una; el diseño factorial sí lo hace y con pocas corridas.
 
@@ -314,6 +408,7 @@ Hay tres límites que conviene decir. Primero, el óptimo cae en una esquina de 
 2. Los modelos de regresión con interacciones explican más del 98 % de la variación de cada respuesta (R² ajustado de 0,984 a 0,993), por lo que sirven para predecir dentro de la región estudiada.
 3. La combinación Kp = 25, Ki = 0 y Kd = 1,2 minimiza el IAE respetando Mp ≤ 5 %. Frente a Ziegler–Nichols reduce el IAE en 55 % y lleva el sobreimpulso de 15,5 % a menos de 1 %.
 4. Estas conclusiones salen de un experimento por simulación. El análisis de robustez muestra que la ventaja de la sintonía optimizada se mantiene con errores de ±30 % en K y τ; la validación en un motor físico queda como trabajo futuro.
+5. El modelo matemático de segundo orden explica estos efectos: Kp fija la rapidez del brazo (ωn) y Kd su amortiguamiento (ζ). Para la sintonía optimizada da ζ = 0,78 y predice un sobreimpulso de 2,1 %, cercano al 1,0 % que da la simulación con la planta nominal.
 
 ## 6.2 Recomendaciones
 
@@ -325,7 +420,7 @@ Hay tres límites que conviene decir. Primero, el óptimo cae en una esquina de 
 ## 6.3 Cronograma
 
 ::: {custom-style="TablaNumero"}
-Tabla 8
+Tabla 9
 :::
 
 ::: {custom-style="TablaTitulo"}
@@ -399,7 +494,7 @@ Ziegler, J. G., & Nichols, N. B. (1942). Optimum settings for automatic controll
 ## A.2 Parámetros del modelo
 
 ::: {custom-style="TablaNumero"}
-Tabla 9
+Tabla 10
 :::
 
 ::: {custom-style="TablaTitulo"}
@@ -432,7 +527,7 @@ Parámetros del modelo de simulación
 Corridas 1 a 28: diseño factorial, en el orden sorteado con semilla 2026.
 
 ::: {custom-style="TablaNumero"}
-Tabla 10
+Tabla 11
 :::
 
 ::: {custom-style="TablaTitulo"}
