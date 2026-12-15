@@ -1,0 +1,479 @@
+\documentclass[10pt,a4paper,twocolumn]{article}
+
+% ---------------------------------------------------------------
+% Paquetes
+% ---------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-nodecimaldot,es-tabla,es-noshorthands]{babel}
+\usepackage{mathptmx}
+\usepackage[scaled=.90]{helvet}
+\usepackage{amsmath}
+\usepackage{icomma}
+\usepackage{textcomp}
+\usepackage[a4paper,top=2.2cm,bottom=2.2cm,left=1.8cm,right=1.8cm,columnsep=0.6cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[round,authoryear]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\urlstyle{same}
+\usepackage{flushend}
+
+\setcitestyle{aysep={,},yysep={;},notesep={, }}
+\setlength{\bibsep}{2pt}
+\setlength{\bibhang}{1.2em}
+
+% Leyendas al estilo APA 7: número en negrita y título en cursiva, arriba
+\captionsetup{font=small,labelfont=bf,textfont=it,labelsep=newline,
+  justification=raggedright,singlelinecheck=false,skip=3pt}
+\captionsetup[figure]{name=Figura}
+
+% Títulos de sección
+\titleformat{\section}{\normalfont\bfseries\large}{\thesection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{9pt}{4pt}
+\titleformat{\subsection}{\normalfont\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{6pt}{3pt}
+
+\setlist{nosep,leftmargin=1.2em}
+\setlength{\parindent}{1.2em}
+
+% Encabezado y pie
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\itshape Mamani Galindo y Ramos Yapo}
+\fancyhead[R]{\footnotesize\itshape Sintonía PID de una articulación robótica por diseño factorial}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{primera}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}%
+  \fancyfoot[C]{\footnotesize\thepage}}
+
+\newcommand{\Kp}{K_p}
+\newcommand{\Ki}{K_i}
+\newcommand{\Kd}{K_d}
+
+\begin{document}
+
+% ---------------------------------------------------------------
+% Título, autores y resúmenes a todo el ancho
+% ---------------------------------------------------------------
+\twocolumn[{%
+\begin{center}
+{\footnotesize Artículo de investigación \textbullet{} Curso MEC223 Metodología de la Investigación}\\[8pt]
+{\LARGE\bfseries Sintonía del controlador PID de una articulación robótica accionada por motor DC mediante diseño factorial \boldmath$2^3$: estudio por simulación\par}
+\vspace{10pt}
+{\large Renzo Gabriel Mamani Galindo \quad Aquiles Taylor Ramos Yapo}\\[4pt]
+{\small Escuela Profesional de Ingeniería Mecánica Eléctrica, Facultad de Ingeniería Mecánica Eléctrica, Electrónica y Sistemas (FIMES)\\
+Universidad Nacional del Altiplano, Puno, Perú}\\[4pt]
+{\small Docente: Mateo Alejandro Salinas Mena \quad\textbullet\quad Diciembre de 2026}
+\end{center}
+\vspace{4pt}
+\noindent\rule{\textwidth}{0.4pt}
+
+\small
+\noindent\textbf{Resumen.} Las articulaciones de robots de bajo costo suelen moverse con motores DC y controladores PID ajustados por Ziegler--Nichols o por prueba y error, lo que produce sobreimpulsos y oscilaciones. Este estudio es un experimento por simulación: se modeló en Python una articulación de un grado de libertad (motorreductor de 12~V con retardo, saturación, fricción, resolución del encoder y variación aleatoria de la planta entre corridas) y se aplicó un diseño factorial $2^3$ en las ganancias $\Kp$, $\Ki$ y $\Kd$, con tres réplicas y cuatro puntos centrales, ante un escalón de 90\textdegree. Se midieron el sobreimpulso, el tiempo de establecimiento y la integral del error absoluto (IAE), se ajustaron modelos de regresión múltiple y la sintonía resultante se comparó con la de Ziegler--Nichols mediante la prueba $t$ de Welch. Las tres ganancias y sus interacciones dobles resultaron significativas ($p<0,05$), con $R^2$ ajustado de 0,98 a 0,99. La sintonía $\Kp=25$, $\Ki=0$, $\Kd=1,2$ redujo el IAE en 55~\% y el sobreimpulso de 15,5~\% a menos de 1~\%, y mantuvo el sobreimpulso por debajo de 5~\% en 98 de 100 plantas con $K$ y $\tau$ variados en $\pm30$~\%. Un modelo de segundo orden del lazo cerrado explica estos efectos: $\Kp$ fija la rapidez y $\Kd$ el amortiguamiento.
+
+\vspace{3pt}
+\noindent\textbf{Palabras clave:} control PID, motor DC, articulación robótica, diseño factorial, Ziegler--Nichols, regresión múltiple.
+
+\vspace{6pt}
+\noindent\textbf{Abstract.} Low-cost robot joints are usually driven by DC motors with PID controllers tuned by the Ziegler--Nichols rule or by trial and error, which leads to overshoot and oscillations. This is a simulation study: a one-degree-of-freedom joint was modelled in Python (12~V gear motor with delay, saturation, friction, encoder resolution and random plant variation between runs), and a $2^3$ factorial design on $K_p$, $K_i$ and $K_d$, with three replicates and four center points, was applied to a 90\textdegree{} step. Overshoot, settling time and the integral of absolute error (IAE) were measured, multiple regression models were fitted, and the resulting tuning was compared with Ziegler--Nichols using Welch's $t$ test. All three gains and their two-factor interactions were significant ($p<0.05$), with adjusted $R^2$ between 0.98 and 0.99. The tuning $K_p=25$, $K_i=0$, $K_d=1.2$ reduced IAE by 55\,\% and overshoot from 15.5\,\% to below 1\,\%, and kept overshoot under 5\,\% in 98 of 100 plants with $K$ and $\tau$ varied by $\pm30$\,\%. A second-order model of the closed loop explains these effects: $K_p$ sets the speed and $K_d$ the damping.
+
+\vspace{3pt}
+\noindent\textbf{Keywords:} PID control, DC motor, robotic joint, factorial design, Ziegler--Nichols, multiple regression.
+
+\vspace{2pt}
+\noindent\rule{\textwidth}{0.4pt}
+\vspace{10pt}
+}]
+\thispagestyle{primera}
+
+% ---------------------------------------------------------------
+\section{Introducción}
+% ---------------------------------------------------------------
+
+Las articulaciones de los brazos robóticos de bajo costo usan motores DC con reductor y encoder, controlados con un PID en un microcontrolador. En la práctica, las ganancias $\Kp$, $\Ki$ y $\Kd$ se ajustan por prueba y error o con la regla de Ziegler--Nichols, y ese ajuste deja sobreimpulsos altos y tiempos de establecimiento largos \citep{africa2023,suseno2021}. Un sobreimpulso en la articulación lleva el efector final más allá de la posición pedida y puede golpear la pieza.
+
+Varios trabajos optimizan las ganancias con algoritmos. \citet{rahayu2022} usaron optimización por enjambre de partículas en un motor DC y lograron sobreimpulso nulo en simulación, aunque al pasar al Arduino tuvieron que reajustar las ganancias; \citet{suseno2021} obtuvieron mejores resultados que con prueba y error usando algoritmos genéticos. \citet{africa2023} partieron de Ziegler--Nichols en un motor con reductor y ninguna variante clásica cumplió el requisito de sobreimpulso $\le5$~\%, por lo que hizo falta un ajuste manual. \citet{widagdo2023} compararon Ziegler--Nichols con Chien--Hrones--Reswick, y \citet{huba2021} proponen correcciones para controladores embebidos con filtro de la derivada y antiwindup, dos elementos que también usa este estudio.
+
+En posición angular de articulaciones, \citet{moulahcene2022} controlaron un motorreductor de 12~V para un brazo robótico con Arduino y sobreimpulsos menores a 1,81~\% para referencias de 90\textdegree; \citet{maung2018} agregaron compensación de fricción y \citet{rohman2021} implementaron un PID discreto en la base de un brazo. \citet{matei2024} y \citet{eswehli2026} describen montajes con Arduino y encoder, y el segundo encuentra respuestas muy similares entre simulación y hardware. \citet{vo2025} llevan el PID a un brazo de tres grados de libertad, y \citet{htun2023} y \citet{saputra2023} obtienen las ganancias con el autoajuste de MATLAB.
+
+Pocos estudios usan diseño de experimentos para sintonizar. \citet{fadel2026} aplicó un factorial $2^3$ con punto central a las ganancias de un PID de nivel y bajó el sobreimpulso de 87,2~\% (Ziegler--Nichols) a 36,7~\%. \citet{acosta2020} combinaron un factorial $2^n$ con un diseño central compuesto para minimizar el IAE, y \citet{aldemir2020} y \citet{camcioglu2017} usaron superficie de respuesta. En el Perú, \citet{valdivia2021} sintonizó por Ziegler--Nichols el PID de velocidad de un motor DC en un ATMega328, \citet{ruiz2014} controló un brazo de cinco grados de libertad con compensación de gravedad y, en la UNA Puno, \citet{roque2018} implementaron un PID con Arduino y LabVIEW para el laboratorio de control de la EPIME. Ninguno aplica el diseño factorial a una articulación robótica de bajo costo ni lo compara con Ziegler--Nichols; ese es el vacío que aborda este trabajo.
+
+El objetivo general es determinar el efecto de $\Kp$, $\Ki$ y $\Kd$ y sus interacciones en la respuesta de posición de un motor DC usado como articulación robótica. Los objetivos específicos son: (1) comparar el IAE, el sobreimpulso y el tiempo de establecimiento entre la sintonía Ziegler--Nichols y una sintonía optimizada; (2) estimar los efectos principales y las interacciones con un diseño factorial $2^3$ y ANOVA ($\alpha=0,05$); y (3) ajustar modelos de regresión múltiple y hallar la combinación que minimiza el IAE sin pasar de 5~\% de sobreimpulso. Se plantean tres hipótesis: H1, la sintonía optimizada reduce de forma significativa el IAE frente a Ziegler--Nichols; H2, $\Kd$ reduce el sobreimpulso y $\Ki$ lo aumenta ($p<0,05$); y H3, un modelo con interacciones explica al menos el 80~\% de la variación de cada respuesta ($R^2_{\text{aj}}\ge0,80$).
+
+% ---------------------------------------------------------------
+\section{Modelo matemático}
+% ---------------------------------------------------------------
+
+\subsection{Motor DC y función de transferencia}
+
+El circuito de armadura y el eje del motor cumplen
+\begin{align}
+V &= R\,i + L\,\frac{di}{dt} + K_b\,\omega, \label{eq:arm}\\
+J\,\frac{d\omega}{dt} + b\,\omega &= K_t\,i - T_f, \qquad \frac{d\theta}{dt}=\omega, \label{eq:eje}
+\end{align}
+donde $V$ es la tensión aplicada, $i$ la corriente, $\omega$ la velocidad, $\theta$ la posición, $R$ y $L$ la resistencia y la inductancia de armadura, $K_b$ y $K_t$ las constantes de fuerza contraelectromotriz y de par, $J$ la inercia del eje con el reductor y el eslabón, $b$ la fricción viscosa y $T_f$ el par de fricción de Coulomb, todo referido al eje de salida.
+
+En un motorreductor pequeño la constante de tiempo eléctrica $L/R$ es mucho menor que la mecánica, así que se toma $L\approx0$. Al despejar $i$ de \eqref{eq:arm} y reemplazarla en \eqref{eq:eje} queda $\tau\,\dot\omega+\omega=K\,V$, con
+\begin{equation}
+K=\frac{K_t}{R\,b+K_t K_b}, \qquad \tau=\frac{R\,J}{R\,b+K_t K_b},
+\end{equation}
+y, con la transformada de Laplace,
+\begin{equation}
+G(s)=\frac{\theta(s)}{V(s)}=\frac{K}{s\,(\tau s+1)}, \label{eq:G}
+\end{equation}
+con $K=0,90$~rad/(V$\cdot$s) y $\tau=0,08$~s. Con 12~V el eslabón gira a $0,90\times12=10,8$~rad/s (unos 103~rpm) y tarda 0,08~s en alcanzar el 63~\% de esa velocidad. El factor $1/s$ indica que la planta ya integra: mientras haya tensión, la posición sigue avanzando.
+
+\subsection{Controlador PID discreto}
+
+Cada $T_s=5$~ms el controlador calcula
+\begin{align}
+e_k &= \theta_{\text{ref}}-\theta_k, \\
+u_k &= \Kp\,e_k+\Ki\,T_s\textstyle\sum_{j\le k} e_j+\Kd\,d_k, \label{eq:pid}\\
+d_k &= \dfrac{d_{k-1}+N\,(e_k-e_{k-1})}{1+N\,T_s}, \qquad N=20,
+\end{align}
+donde $d_k$ es la derivada del error filtrada para no amplificar el ruido del encoder. Si $u_k$ pasa de $\pm12$~V se recorta, y el integrador deja de acumular mientras dure la saturación (antiwindup por integración condicional). La Figura~\ref{fig:bloques} muestra el lazo completo.
+
+\begin{figure}[t]
+\caption{Diagrama de bloques del lazo de posición simulado}
+\label{fig:bloques}
+\centering
+\begin{tikzpicture}[font=\footnotesize,>=Stealth,
+  blk/.style={draw,minimum height=7mm,inner sep=3pt,align=center},
+  sum/.style={draw,circle,inner sep=0pt,minimum size=4mm}]
+\node (r) at (0,0) {$\theta_{\text{ref}}$};
+\node[sum,right=3mm of r] (s) {};
+\node[blk,right=4mm of s] (c) {PID\\[-1pt]$T_s{=}5$ ms};
+\node[blk,right=4mm of c] (sat) {Sat.\\[-1pt]$\pm12$ V};
+\node[blk,right=4mm of sat] (d) {$e^{-0,01s}$};
+\node[blk,right=4mm of d] (g) {$\dfrac{K}{s(\tau s+1)}$};
+\node[right=4mm of g] (y) {$\theta$};
+\node[blk,below=5mm of d] (enc) {Encoder 0,27\textdegree};
+\draw[->] (r) -- (s);
+\draw[->] (s) -- node[above]{$e$} (c);
+\draw[->] (c) -- (sat);
+\draw[->] (sat) -- (d);
+\draw[->] (d) -- node[above]{$u$} (g);
+\draw[->] (g) -- (y);
+\draw[->] ($(g.east)!0.5!(y.west)$) |- (enc);
+\draw[->] (enc) -| node[pos=0.95,left]{$-$} (s);
+\end{tikzpicture}
+\end{figure}
+
+\subsection{Lazo cerrado}
+
+Con $\Ki=0$, y sin el retardo, el filtro ni la saturación, el polinomio característico del lazo es
+\begin{equation}
+\tau s^2+(1+K\Kd)\,s+K\Kp=0, \label{eq:car2}
+\end{equation}
+que corresponde a un sistema de segundo orden con
+\begin{equation}
+\omega_n=\sqrt{\frac{K\Kp}{\tau}}, \qquad \zeta=\frac{1+K\Kd}{2\sqrt{\tau K\Kp}}, \label{eq:wz}
+\end{equation}
+y un sobreimpulso aproximado $M_p\approx100\,e^{-\zeta\pi/\sqrt{1-\zeta^2}}$~\% cuando $\zeta<1$ \citep{ogata2010}. Estas fórmulas anticipan lo que mide el experimento: $\Kp$ aumenta $\omega_n$, así que el brazo responde más rápido, pero reduce $\zeta$, así que oscila más; $\Kd$ aumenta $\zeta$ sin cambiar $\omega_n$, así que amortigua. Con $\Ki\neq0$ el polinomio pasa a tercer orden,
+\begin{equation}
+\tau s^3+(1+K\Kd)\,s^2+K\Kp\,s+K\Ki=0,
+\end{equation}
+y, por el criterio de Routh--Hurwitz, el lazo solo es estable si $\Ki<(1+K\Kd)\Kp/\tau$; cuanto más se acerca $\Ki$ a ese límite, más oscila la respuesta.
+
+% ---------------------------------------------------------------
+\section{Metodología}
+% ---------------------------------------------------------------
+
+\subsection{Tipo y diseño de investigación}
+
+El estudio es cuantitativo, aplicado y de nivel explicativo, con diseño experimental por simulación (experimento computacional): los factores se manipulan en el modelo de la Sección~2, con aleatorización del orden de corridas, réplicas con variación aleatoria de la planta y puntos centrales.
+
+\subsection{Montaje virtual}
+
+Se modela una articulación de un grado de libertad: un eslabón fijo al eje de un motorreductor de 12~V que gira en un plano horizontal, para que la gravedad no actúe como carga. A la planta \eqref{eq:G} se le agregan un retardo de cómputo y PWM, saturación, fricción de Coulomb y la resolución del encoder (Tabla~\ref{tab:param}). Cada corrida parte de 0\textdegree, recibe un escalón de 90\textdegree{} y se registra durante 3~s; el modelo se integra con un paso de 0,5~ms en Python (NumPy) y el análisis se hace con pandas, statsmodels y SciPy.
+
+\begin{table}[t]
+\caption{Parámetros del modelo de simulación}
+\label{tab:param}
+\centering\small
+\begin{tabularx}{\columnwidth}{@{}Xl@{}}
+\toprule
+Parámetro & Valor \\
+\midrule
+Ganancia de velocidad $K$ & 0,90 rad/(V$\cdot$s) \\
+Constante de tiempo $\tau$ & 0,08 s \\
+Retardo de cómputo y PWM & 10 ms \\
+Periodo de muestreo $T_s$ & 5 ms \\
+Paso de integración & 0,5 ms \\
+Saturación de la tensión & $\pm12$ V \\
+Fricción de Coulomb (equivalente) & 0,02 V \\
+Encoder & 1320 pulsos/vuelta (0,27\textdegree) \\
+Filtro de la derivada & $N=20$ \\
+Variación entre corridas (desv. est.) & $K$: 3 \%, $\tau$: 8 \% \\
+Semillas & 2026 (diseño), 7 (robustez) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Diseño factorial y variables}
+
+Los factores son $A=\Kp$ (10 y 25~V/rad), $B=\Ki$ (0 y 20~V/(rad$\cdot$s)) y $C=\Kd$ (0,3 y 1,2~V$\cdot$s/rad), codificados como $-1$ y $+1$, con punto central (17,5; 10; 0,75). Los ocho tratamientos se repiten tres veces y el centro cuatro veces, lo que da 28 corridas en orden aleatorio. Las respuestas son el sobreimpulso $M_p=(\theta_{\max}-\theta_{\text{ref}})/\theta_{\text{ref}}\times100$~\%, el tiempo de establecimiento $t_s$ al 2~\% y $\text{IAE}=\int_0^{3}|e(t)|\,dt$ \citep{ogata2010}. Para que las réplicas no salgan idénticas, en cada corrida $K$ y $\tau$ se multiplican por factores aleatorios de media 1 (Tabla~\ref{tab:param}), lo que imita la dispersión de un motor real entre un arranque y otro.
+
+Para cada respuesta $y$ se ajusta, en variables codificadas,
+\begin{multline}
+y=\beta_0+\beta_1A+\beta_2B+\beta_3C+\beta_{12}AB\\
++\beta_{13}AC+\beta_{23}BC+\beta_{123}ABC+\varepsilon, \label{eq:reg}
+\end{multline}
+y se considera significativo todo coeficiente con $p<0,05$ \citep{montgomery2017}. La curvatura se prueba comparando la media de los puntos factoriales con la de los puntos centrales. El óptimo se busca en una malla de $21\times21\times21$ puntos como la combinación de menor IAE con $M_p\le5$~\%.
+
+\subsection{Comparación con Ziegler--Nichols y robustez}
+
+Con $\Ki=\Kd=0$ se sube $\Kp$ en la simulación hasta que la posición oscila con amplitud constante, lo que dio $K_u=91,1$ y $T_u=0,204$~s. La regla de lazo cerrado \citep{ziegler1942} da $\Kp=0,6K_u=54,7$, $\Ki=1,2K_u/T_u=536,4$ y $\Kd=0,075K_uT_u=1,39$. Se corrieron cinco escalones con estas ganancias y cinco con las optimizadas (corridas 29 a 38), y las medias se compararon con la prueba $t$ de Welch. Por último, ambas sintonías se probaron en 100 plantas con $K$ y $\tau$ sorteados de forma uniforme entre 70~\% y 130~\% de sus valores nominales, para comprobar que la ventaja no depende de que el modelo sea exacto.
+
+% ---------------------------------------------------------------
+\section{Resultados}
+% ---------------------------------------------------------------
+
+\subsection{Diseño factorial}
+
+La Tabla~\ref{tab:medias} resume las respuestas medias por tratamiento y la Tabla~\ref{tab:anova} el análisis de varianza. Las tres ganancias y sus interacciones dobles afectan de forma significativa a las tres respuestas, por lo que se rechaza la hipótesis nula general; la interacción triple solo es significativa para $M_p$. En los tres modelos el $R^2$ ajustado supera 0,98, lo que apoya H3.
+
+\begin{table}[t]
+\caption{Respuestas medias por tratamiento (tres réplicas; centro con cuatro)}
+\label{tab:medias}
+\centering\small
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$\Kp$ & $\Ki$ & $\Kd$ & $M_p$ (\%) & $t_s$ (s) & IAE (rad$\cdot$s) \\
+\midrule
+10 & 0 & 0,3 & 4,87 & 0,507 & 0,267 \\
+25 & 0 & 0,3 & 17,73 & 0,731 & 0,290 \\
+10 & 20 & 0,3 & 16,37 & 1,098 & 0,347 \\
+25 & 20 & 0,3 & 18,71 & 0,767 & 0,291 \\
+10 & 0 & 1,2 & 0,00 & 0,886 & 0,382 \\
+25 & 0 & 1,2 & 3,02 & 0,512 & 0,264 \\
+10 & 20 & 1,2 & 16,31 & 1,662 & 0,496 \\
+25 & 20 & 1,2 & 3,11 & 0,659 & 0,290 \\
+\midrule
+17,5 & 10 & 0,75 & 3,85 & 0,712 & 0,289 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Análisis de varianza: valores $F$ y $p$ (gl = 1 por efecto y 16 para el error)}
+\label{tab:anova}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Efecto & $M_p$: $F$ ($p$) & $t_s$: $F$ ($p$) & IAE: $F$ ($p$) \\
+\midrule
+$A$: $\Kp$ & 9,98 (0,006) & 885,4 ($<$0,001) & 1039,7 ($<$0,001) \\
+$B$: $\Ki$ & 330,2 ($<$0,001) & 965,9 ($<$0,001) & 401,0 ($<$0,001) \\
+$C$: $\Kd$ & 491,4 ($<$0,001) & 152,9 ($<$0,001) & 456,5 ($<$0,001) \\
+$AB$ & 283,2 ($<$0,001) & 563,6 ($<$0,001) & 228,6 ($<$0,001) \\
+$AC$ & 255,2 ($<$0,001) & 650,5 ($<$0,001) & 682,7 ($<$0,001) \\
+$BC$ & 6,12 (0,025) & 35,1 ($<$0,001) & 27,8 ($<$0,001) \\
+$ABC$ & 12,83 (0,003) & 2,24 (0,154) & 1,01 (0,329) \\
+\midrule
+$R^2_{\text{aj}}$ & 0,984 & 0,993 & 0,992 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Los modelos ajustados \eqref{eq:reg}, en variables codificadas, son
+\begin{align*}
+M_p &= 10,01+0,63A+3,61B-4,40C-3,34AB\\
+&\quad -3,17AC+0,49BC-0,71ABC,\\
+t_s &= 0,853-0,186A+0,194B+0,077C\\
+&\quad -0,148AB-0,159AC+0,037BC,\\
+\text{IAE} &= 0,3285-0,0447A+0,0278B+0,0296C\\
+&\quad -0,0210AB-0,0362AC+0,0073BC.
+\end{align*}
+$\Kd$ tiene el mayor efecto para bajar el sobreimpulso ($-4,40$ puntos por unidad codificada) y $\Ki$ el mayor para subirlo ($+3,61$), como plantea H2. Subir $\Kp$ reduce $t_s$ e IAE sobre todo cuando $\Kd$ también es alto (interacción $AC$ negativa), lo que se ve en la Figura~\ref{fig:inter}. La media de los puntos centrales difiere de la de los factoriales en $M_p$ (3,85~\% frente a 10,01~\%, $p=0,001$) y en IAE (0,289 frente a 0,328, $p=0,019$), pero no en $t_s$ ($p=0,070$): hay curvatura en el interior de la región.
+
+\begin{figure}[t]
+\caption{Interacción entre $\Kp$ y $\Kd$ sobre el sobreimpulso (medias promediadas sobre $\Ki$)}
+\label{fig:inter}
+\centering
+\includegraphics[width=\columnwidth]{fig_interaccion.pdf}
+\end{figure}
+
+\subsection{Sintonía optimizada y comparación}
+
+La búsqueda en malla dio como mejor punto $\Kp=25$, $\Ki=0$ y $\Kd=1,2$ ($A=+1$, $B=-1$, $C=+1$), para el que el modelo predice IAE $=0,264$~rad$\cdot$s, $M_p=3,0$~\% y $t_s=0,51$~s. En las ocho corridas con estas ganancias $M_p$ varió entre 0,5~\% y 4,5~\%. La Tabla~\ref{tab:zn} y la Figura~\ref{fig:resp} la comparan con Ziegler--Nichols. La sintonía optimizada reduce el IAE en 55~\% y el sobreimpulso en unos 15 puntos, lo que apoya H1. Con Ziegler--Nichols la tensión llega al límite de $\pm12$~V y el brazo oscila sin asentarse dentro de los 3~s. La media de 0,82~\% es menor que la del mismo tratamiento en el factorial (3,02~\%) por la variación aleatoria de $K$ y $\tau$ entre corridas.
+
+\begin{table}[t]
+\caption{Ziegler--Nichols frente a la sintonía optimizada (media $\pm$ desviación estándar, $n=5$)}
+\label{tab:zn}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Indicador & Ziegler--Nichols & Optimizada & $p$ (Welch) \\
+\midrule
+$M_p$ (\%) & 15,51 $\pm$ 0,52 & 0,82 $\pm$ 0,24 & $<$0,001 \\
+$t_s$ (s) & $>3$ (no se asienta) & 0,476 $\pm$ 0,021 & $<$0,001 \\
+IAE (rad$\cdot$s) & 0,561 $\pm$ 0,005 & 0,252 $\pm$ 0,007 & $<$0,001 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\caption{Respuesta a un escalón de 90\textdegree{} con la planta nominal. Banda gris: $\pm2$~\%}
+\label{fig:resp}
+\centering
+\includegraphics[width=\columnwidth]{fig_respuesta.pdf}
+\end{figure}
+
+\subsection{Robustez y validación del modelo matemático}
+
+Con errores de hasta 30~\% en $K$ y $\tau$, la sintonía optimizada siempre se estabiliza antes de 0,7~s y solo en 2 de 100 plantas pasa ligeramente el límite de 5~\% (máximo 5,5~\%), mientras que Ziegler--Nichols nunca baja de 15~\% (Tabla~\ref{tab:rob}). La Tabla~\ref{tab:modelo} compara el sobreimpulso que predicen \eqref{eq:wz} con el de la simulación completa con la planta nominal. Las diferencias vienen del retardo, el filtro y la saturación, que la fórmula no incluye, pero las tendencias coinciden; para la sintonía optimizada la fórmula da $\zeta=0,78$ y $M_p=2,1$~\%, frente a 1,0~\% simulado.
+
+\begin{table}[t]
+\caption{Respuesta de las dos sintonías en 100 plantas con $K$ y $\tau$ variados en $\pm30$~\%}
+\label{tab:rob}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\columnwidth}{@{}X>{\centering\arraybackslash}p{2.2cm}>{\centering\arraybackslash}p{1.9cm}@{}}
+\toprule
+Indicador & Ziegler--Nichols & Optimizada \\
+\midrule
+$M_p$ medio / máximo (\%) & 15,8 / 21,2 & 1,8 / 5,5 \\
+Plantas con $M_p\le5$~\% & 0 de 100 & 98 de 100 \\
+$t_s$ mediano (máximo) (s) & $>3$ & 0,53 (0,69) \\
+Plantas que se asientan en 3 s & 3 de 100 & 100 de 100 \\
+IAE medio / máximo (rad$\cdot$s) & 0,568 / 0,611 & 0,263 / 0,319 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[t]
+\caption{Sobreimpulso del modelo de segundo orden frente al simulado ($\Ki=0$, planta nominal)}
+\label{tab:modelo}
+\centering\small
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+\multirow{2}{*}{$\Kp$} & \multirow{2}{*}{$\Kd$} & $\omega_n$ & \multirow{2}{*}{$\zeta$} & \multicolumn{2}{c}{$M_p$ (\%)} \\
+\cmidrule(l){5-6}
+ &  & (rad/s) &  & Fórmula & Simulado \\
+\midrule
+10 & 0,3 & 10,6 & 0,75 & 2,9 & 3,8 \\
+25 & 0,3 & 16,8 & 0,47 & 18,5 & 18,4 \\
+10 & 1,2 & 10,6 & 1,23 & 0 & 0,0 \\
+25 & 1,2 & 16,8 & 0,78 & 2,1 & 1,0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ---------------------------------------------------------------
+\section{Discusión}
+% ---------------------------------------------------------------
+
+Para un brazo que debe girar 90\textdegree, los resultados se leen así. Con Ziegler--Nichols el eslabón se pasa unos 14\textdegree{} y llega a unos 104\textdegree{} antes de volver; si hubiera una pieza en 95\textdegree, la golpearía. Con la sintonía optimizada se pasa menos de 1\textdegree{} y queda dentro de $\pm1,8$\textdegree{} de la posición pedida en 0,48~s, mientras que con Ziegler--Nichols sigue oscilando a los 3~s. Dividido entre el recorrido (1,571~rad), el IAE equivale al tiempo que el brazo va atrasado: 0,16~s con la sintonía optimizada frente a 0,36~s con Ziegler--Nichols. Pasar $\Kd$ de 0,3 a 1,2 baja el sobreimpulso en 8,8 puntos (unos 8\textdegree), que en el modelo matemático es el aumento de $\zeta$; pasar $\Ki$ de 0 a 20 lo sube en 7,2 puntos. Como la planta ya integra y el eslabón gira en horizontal, el término integral no hace falta. La interacción $AC$ indica que subir $\Kp$ solo conviene si $\Kd$ también es alto: con $\Kd=0,3$, pasar $\Kp$ de 10 a 25 eleva $M_p$ de 4,9~\% a 17,7~\%, y con $\Kd=1,2$ lo deja en 3,0~\% y baja $t_s$ de 0,89 a 0,51~s.
+
+Para predecir con ganancias reales se pasa a unidades codificadas, $A=(\Kp-17,5)/7,5$, $B=(\Ki-10)/10$ y $C=(\Kd-0,75)/0,45$. Por ejemplo, $\Kp=20$, $\Ki=0$ y $\Kd=1,0$ dan IAE $\approx0,299$~rad$\cdot$s y $M_p\approx4,6$~\%. Las predicciones solo valen dentro de la región estudiada.
+
+El resultado coincide con \citet{africa2023} y \citet{fadel2026}: Ziegler--Nichols entrega ganancias demasiado agresivas para un motor con reductor y hace falta un ajuste posterior. Aquí ese ajuste no se hace a mano, sino con un diseño factorial que además cuantifica cuánto pesa cada ganancia, en la línea de \citet{fadel2026} y \citet{acosta2020}. Los métodos de optimización como PSO o algoritmos genéticos \citep{rahayu2022,suseno2021} también encuentran buenas ganancias, pero no explican el efecto de cada una.
+
+El estudio tiene tres límites. Primero, el óptimo cae en una esquina de la región y hay curvatura significativa, así que probablemente existe un punto mejor fuera de ella; el siguiente paso sería un ascenso por máxima pendiente o un diseño central compuesto. Segundo, $\Ki=0$ funciona porque el eslabón gira en horizontal; con gravedad o carga externa haría falta un término integral para no dejar error permanente, como observan \citet{maung2018} con la fricción. Tercero, el modelo omite la inductancia, el juego del reductor y el cambio de la fricción con la velocidad, así que los valores absolutos deben confirmarse en un motor físico, aunque el análisis de robustez indica que la ventaja se mantiene con errores de $\pm30$~\% en $K$ y $\tau$.
+
+% ---------------------------------------------------------------
+\section{Conclusiones}
+% ---------------------------------------------------------------
+
+\begin{enumerate}[leftmargin=1.4em]
+\item Las ganancias $\Kp$, $\Ki$ y $\Kd$ y sus interacciones dobles tienen un efecto significativo ($p<0,05$) sobre el sobreimpulso, el tiempo de establecimiento y el IAE de la articulación. $\Kd$ es el factor que más reduce el sobreimpulso y $\Ki$ el que más lo aumenta.
+\item Los modelos de regresión con interacciones explican más del 98~\% de la variación de cada respuesta ($R^2_{\text{aj}}$ de 0,984 a 0,993) y sirven para predecir dentro de la región estudiada.
+\item La combinación $\Kp=25$, $\Ki=0$, $\Kd=1,2$ minimiza el IAE respetando $M_p\le5$~\%. Frente a Ziegler--Nichols reduce el IAE en 55~\% y lleva el sobreimpulso de 15,5~\% a menos de 1~\%.
+\item El modelo de segundo orden explica estos efectos: $\Kp$ fija la rapidez ($\omega_n$) y $\Kd$ el amortiguamiento ($\zeta$).
+\item Las conclusiones salen de un experimento por simulación; la ventaja se mantiene con errores de $\pm30$~\% en $K$ y $\tau$, y la validación en un motor físico queda como trabajo futuro, junto con el eslabón en plano vertical y la ampliación de la región con un diseño central compuesto.
+\end{enumerate}
+
+\section*{Disponibilidad de datos}
+Los scripts de simulación (\texttt{pid\_doe.py} y \texttt{robustez.py}) y los datos de las 38 corridas están disponibles a solicitud de los autores. Con las semillas indicadas en la Tabla~\ref{tab:param} los resultados se reproducen de forma exacta.
+
+% ---------------------------------------------------------------
+\begin{thebibliography}{99}
+\small
+
+\bibitem[Acosta Villamil et~al.(2020)]{acosta2020}
+Acosta Villamil, D.~R., Noguera Polania, J.~F., Verdeza Villalobos, A., Foliaco Romero, B.~L., Rincón Montenegro, A.~F., \& Sanjuan Mejía, M.~E. (2020). Control scheme selection and optimal tuning in industrial process control using factorial experiment design. \textit{Revista Facultad de Ingeniería Universidad de Antioquia}, (103). \url{https://doi.org/10.17533/udea.redin.20201010}
+
+\bibitem[Africa et~al.(2023)]{africa2023}
+Africa, A.~D.~M., Chua, J.~O.~Q., \& Solis, J.~L.~H. (2023). PID tuning of speed controller using Ziegler-Nichols and manual method DC motor. En \textit{2023 IEEE 15th International Conference on Humanoid, Nanotechnology, Information Technology, Communication and Control, Environment, and Management (HNICEM)}. IEEE. \url{https://doi.org/10.1109/HNICEM60674.2023.10589041}
+
+\bibitem[Aldemir y Anwer(2020)]{aldemir2020}
+Aldemir, A., \& Anwer, M.~S. (2020). Determination of optimal PID control parameters by response surface methodology. \textit{International Advanced Researches and Engineering Journal, 4}(2), 142--153. \url{https://doi.org/10.35860/iarej.711314}
+
+\bibitem[Camcıoğlu et~al.(2017)]{camcioglu2017}
+Camc\i{}o\u{g}lu, \c{S}., \"Ozyurt, B., Do\u{g}an, \.I.~C., \& Hapo\u{g}lu, H. (2017). Application of response surface methodology as a new PID tuning method in an electrocoagulation process control case. \textit{Water Science and Technology, 76}(12), 3410--3427. \url{https://doi.org/10.2166/wst.2017.506}
+
+\bibitem[Eswehli y Alsogkier(2026)]{eswehli2026}
+Eswehli, A., \& Alsogkier, I. (2026). Modeling, simulation and implementation of DC motor position servo control using PID controller and incremental encoder. \textit{Journal of Academic Research, 30}(1), 15--26. \url{https://doi.org/10.65540/jar.v30i1.1332}
+
+\bibitem[Fadel(2026)]{fadel2026}
+Fadel, M.~E. da~S. (2026). \textit{Sintonia de controladores PID usando planejamento experimental} [Trabajo académico, Universidade Tecnológica Federal do Paraná]. Repositorio Institucional RIUT.
+
+\bibitem[Htun et~al.(2023)]{htun2023}
+Htun, Y.~H.~T., Hlaing, M.~S., \& Hla, T.~T. (2023). Master-slave synchronization of robotic arm using PID controller. \textit{Indonesian Journal of Electrical Engineering and Informatics, 11}(1), 77--87. \url{https://doi.org/10.52549/ijeei.v11i1.4171}
+
+\bibitem[Huba et~al.(2021)]{huba2021}
+Huba, M., Chamraz, S., Bistak, P., \& Vrancic, D. (2021). Making the PI and PID controller tuning inspired by Ziegler and Nichols precise and reliable. \textit{Sensors, 21}(18), 6157. \url{https://doi.org/10.3390/s21186157}
+
+\bibitem[Matei et~al.(2024)]{matei2024}
+Matei, D.-I., Negroiu, A., \& Bucur, G. (2024). DC motor angular position control system using Arduino platform. \textit{Romanian Journal of Petroleum \& Gas Technology, 5}(2), 105--118. \url{https://doi.org/10.51865/JPGT.2024.02.07}
+
+\bibitem[Maung et~al.(2018)]{maung2018}
+Maung, M.~M., Latt, M.~M., \& Nwe, C.~M. (2018). DC motor angular position control using PID controller with friction compensation. \textit{International Journal of Scientific and Research Publications, 8}(11). \url{https://doi.org/10.29322/IJSRP.8.11.2018.p8321}
+
+\bibitem[Montgomery(2017)]{montgomery2017}
+Montgomery, D.~C. (2017). \textit{Design and analysis of experiments} (9.ª ed.). Wiley.
+
+\bibitem[Moulahcene et~al.(2022)]{moulahcene2022}
+Moulahcene, F., Laib, H., \& Merazga, A. (2022). Angular position control of DC gear-motor using PID controllers for robotic arm. En \textit{2022 International Conference on Electrical, Computer and Energy Technologies (ICECET)}. IEEE. \url{https://doi.org/10.1109/ICECET55527.2022.9872821}
+
+\bibitem[Ogata(2010)]{ogata2010}
+Ogata, K. (2010). \textit{Ingeniería de control moderna} (5.ª ed.). Pearson Educación.
+
+\bibitem[Rahayu et~al.(2022)]{rahayu2022}
+Rahayu, E.~S., Ma'arif, A., \& \c{C}akan, A. (2022). Particle swarm optimization (PSO) tuning of PID control on DC motor. \textit{International Journal of Robotics and Control Systems, 2}(2).
+
+\bibitem[Rohman y Saputra(2021)]{rohman2021}
+Rohman, M., \& Saputra, D.~I. (2021). Modeling and controlling the actuator joint angle position on the robot arm base using discrete PID algorithm. \textit{Ultima Computing: Jurnal Sistem Komputer, 13}(2), 50--56. \url{https://doi.org/10.31937/sk.v13i2.2103}
+
+\bibitem[Roque Calsin y Tipula Tipula(2018)]{roque2018}
+Roque Calsin, A., \& Tipula Tipula, Y.~J. (2018). \textit{Diseño e implementación de un prototipo de control automático para pruebas de arranque y regulación de velocidad de un motor trifásico mediante el enlace de la plataforma Arduino--LabVIEW para el Laboratorio de Control y Automatización de la EPIME -- UNA -- Puno} [Tesis de pregrado, Universidad Nacional del Altiplano]. Repositorio Institucional UNAP.
+
+\bibitem[Ruiz Daza(2014)]{ruiz2014}
+Ruiz Daza, C. (2014). \textit{Control Kinect de un brazo robótico de 5 GDL a través de una interfaz intuitiva} [Tesis de pregrado, Universidad Católica de Santa María]. Repositorio UCSM.
+
+\bibitem[Saputra et~al.(2023)]{saputra2023}
+Saputra, D., Ma'arif, A., Maghfiroh, H., Chotikunnan, P., \& Rahmadhia, S.~N. (2023). Design and application of PLC-based speed control for DC motor using PID with identification system and MATLAB tuner. \textit{International Journal of Robotics and Control Systems, 3}(2).
+
+\bibitem[Suseno y Ma'arif(2021)]{suseno2021}
+Suseno, E.~W., \& Ma'arif, A. (2021). Tuning of PID controller parameters with genetic algorithm method on DC motor. \textit{International Journal of Robotics and Control Systems, 1}(1). \url{https://doi.org/10.31763/ijrcs.v1i1.249}
+
+\bibitem[Valdivia Corzo(2021)]{valdivia2021}
+Valdivia Corzo, R.~A. (2021). \textit{Modelamiento y control de velocidad de motor DC mediante algoritmo PID basado en reglas de Ziegler-Nichols} [Tesis de pregrado, Universidad Católica de Santa María]. Repositorio UCSM.
+
+\bibitem[Vo et~al.(2025)]{vo2025}
+Vo, D.-H., Le, N.-C., Nguyen, T.-Y.-N., Huynh, T.-P., Huynh, N.-T., Tran, K.-H., Nguyen, B.-C., Do, T.-G., Tran, G.-H., \& Nguyen, V.-D.-H. (2025). Position control of 3-DOF experimental articulated robot arm using PID controller. \textit{Journal of Fuzzy Systems and Control, 3}(1). \url{https://doi.org/10.59247/jfsc.v3i1.291}
+
+\bibitem[Widagdo et~al.(2023)]{widagdo2023}
+Widagdo, R.~S., Hariadi, B., \& Setyadjit, K. (2023). Modelling and analysis of Ziegler-Nichols and Chien-Hrones-Reswick tuning PID on DC motor speed control. \textit{Jurnal Teknologi Elektro, 14}(1), 23--27. \url{https://doi.org/10.22441/jte.2023.v14i1.005}
+
+\bibitem[Ziegler y Nichols(1942)]{ziegler1942}
+Ziegler, J.~G., \& Nichols, N.~B. (1942). Optimum settings for automatic controllers. \textit{Transactions of the ASME, 64}(8), 759--768.
+
+\end{thebibliography}
+
+\end{document}

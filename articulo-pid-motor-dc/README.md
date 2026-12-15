@@ -11,6 +11,7 @@ Experimento por simulación: diseño factorial 2³ (Kp, Ki, Kd) con réplicas y 
 
 - `Proyecto_Investigacion_PID_Mamani_Ramos.pdf` y `.docx`: versión final del proyecto.
 - `texto_final.md`: el mismo texto en Markdown.
+- `articulo-latex/`: el trabajo en formato de artículo científico a doble columna (`articulo_pid_motor_dc.tex` y su PDF compilado, 6 páginas). Las figuras salen de `figs.py`. Se compila con `pdflatex` o subiendo la carpeta a Overleaf.
 - `simulacion/pid_doe.py`: modelo, diseño factorial, ANOVA, regresión, optimización y comparación.
 - `simulacion/robustez.py`: prueba de las dos sintonías en 100 plantas con K y τ variados en ±30 %.
 - `simulacion/*.csv`, `simulacion/*.json`: resultados que generan los scripts.
