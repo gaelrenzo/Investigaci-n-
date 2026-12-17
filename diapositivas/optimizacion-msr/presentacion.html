@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Superficie de respuesta de un piso radiante</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap">
+<style>
+html,body{margin:0;height:100%;background:#111;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center}
+section{position:absolute;inset:0;width:1920px;height:1080px;box-sizing:border-box;display:none!important}
+section.on{display:flex!important}
+aside.notes{display:none}
+#hud{position:fixed;right:16px;bottom:12px;color:#aaa;font:14px Arial;z-index:9}
+@media print{html,body{background:none;overflow:visible;height:auto}#stage{position:static;transform:none!important}section{position:relative;display:flex!important;page-break-after:always}#hud{display:none}}
+@page{size:1920px 1080px;margin:0}
+:root{--ink:#221A16;--paper:#F7F3EE;--paper2:#EDE5DC;--blue:#A63D1F;--red:#1F4E79;--muted:#5A4D45;--soft:#D8C9BE;--amber:#F2A65A;--line:#D9CCC0}
+section{padding:128px;background:var(--paper);color:var(--ink);font-family:'Inter',Arial,sans-serif;display:flex;flex-direction:column;gap:40px}
+section.alt{background:var(--paper2)}
+section.dark{background:var(--ink);color:var(--paper)}
+section.accent{background:var(--blue);color:var(--paper)}
+section.foot{padding:128px 128px 160px}
+h1,h2,h3,.big,.num{font-family:'Space Grotesk',Georgia,sans-serif;margin:0}
+h1{font-size:96px;line-height:1.05;font-weight:700;letter-spacing:-1px}
+h2{font-size:64px;line-height:1.1;font-weight:700;letter-spacing:-0.5px}
+h3{font-size:32px;line-height:1.2;font-weight:600}
+p{margin:0;font-size:32px;line-height:1.4}
+.eyebrow{font-size:24px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--blue)}
+.dark .eyebrow,.accent .eyebrow{color:var(--amber)}
+.lead{font-size:40px;line-height:1.35;color:var(--muted);max-width:1500px}
+.dark .lead{color:var(--soft)}
+.accent .lead{color:#F8E3D8}
+.body{color:var(--muted)}
+.dark .body{color:var(--soft)}
+.small{font-size:24px;line-height:1.4}
+.source{position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:var(--muted)}
+.dark .source{color:var(--soft)}
+.cards{display:flex;gap:32px}
+.card{flex:1;background:#FFFFFF;border:2px solid var(--line);border-radius:16px;padding:40px;display:flex;flex-direction:column;gap:16px}
+.alt .card{background:var(--paper)}
+.dark .card{background:#33271F;border-color:#4C3B30}
+.card p{font-size:28px;line-height:1.4;color:var(--muted)}
+.dark .card p{color:var(--soft)}
+.card .num{font-size:72px;line-height:1;font-weight:700;color:var(--blue)}
+.dark .card .num{color:var(--amber)}
+.card .num.red{color:var(--red)}
+.card .tag{font-size:24px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--blue)}
+.dark .card .tag{color:var(--amber)}
+.split{display:flex;gap:64px;align-items:center;flex:1}
+.split>div{flex:1;display:flex;flex-direction:column;gap:28px}
+.figure{background:#FFFFFF;border:2px solid var(--line);border-radius:16px;padding:24px;display:flex;align-items:center;justify-content:center}
+.figure img{object-fit:contain}
+table{border-collapse:collapse;width:100%;font-size:28px}
+th{font-family:'Space Grotesk',Georgia,sans-serif;font-weight:600;text-align:left;padding:14px 20px;border-bottom:3px solid var(--ink);font-size:28px}
+td{padding:14px 20px;border-bottom:1px solid var(--line);color:var(--ink)}
+td.hi{font-weight:600;color:var(--blue)}
+td.lo{color:var(--red);font-weight:600}
+.formula{font-family:'Space Grotesk',Georgia,sans-serif;font-size:72px;font-weight:600;color:var(--blue)}
+.big{font-size:180px;line-height:1;font-weight:700}
+.statement{font-family:'Space Grotesk',Georgia,sans-serif;font-size:72px;line-height:1.15;font-weight:600;max-width:1600px}
+.gains{display:flex;gap:48px}
+.gain{display:flex;flex-direction:column;gap:8px}
+.gain .k{font-size:32px;font-weight:600;color:#F8E3D8}
+.gain .v{font-family:'Space Grotesk',Georgia,sans-serif;font-size:140px;line-height:1;font-weight:700;color:var(--paper)}
+.meta{display:flex;gap:64px}
+.meta div{display:flex;flex-direction:column;gap:8px}
+.meta .k{font-size:24px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--amber)}
+.meta .v{font-size:28px;color:var(--paper);line-height:1.4}
+ol.steps{margin:0;padding-left:48px;font-size:32px;line-height:1.45;display:flex;flex-direction:column;gap:20px;color:var(--ink)}
+.dark ol.steps{color:var(--paper)}
+.spacer{flex:1}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+.cards .card,.gain,.meta div{animation:rise .5s ease-out both}
+.cards .card:nth-child(2),.gain:nth-child(2),.meta div:nth-child(2){animation-delay:.12s}
+.cards .card:nth-child(3),.gain:nth-child(3),.meta div:nth-child(3){animation-delay:.24s}
+.cards .card:nth-child(4){animation-delay:.36s}
+.tight td,.tight th{padding:10px 20px}
+.eq{font-family:'Space Grotesk',Georgia,sans-serif;font-size:36px;font-weight:600;color:var(--blue);white-space:nowrap}
+.eq.sm{font-size:26px;color:var(--muted);font-weight:500}
+.figure.tall img{object-fit:contain}
+.note{font-size:28px;line-height:1.4;color:var(--muted)}
+.cols{display:flex;gap:64px}
+.cols>div{flex:1;display:flex;flex-direction:column;gap:24px}
+ul.plain{margin:0;padding-left:36px;font-size:28px;line-height:1.45;color:var(--muted);display:flex;flex-direction:column;gap:14px}
+
+</style></head><body>
+<div id="stage">
+<section id="cover" class="dark" data-transition="fade">
+<p class="eyebrow">Metodología de la Investigación · FIMES · UNA Puno</p>
+<div class="spacer"></div>
+<h1>Temperatura operativa de un piso radiante, modelada por superficie de respuesta</h1>
+<p class="lead">Cómo la temperatura del agua y la temperatura exterior explican el confort interior de una vivienda en Puno</p>
+<div class="spacer"></div>
+<div class="meta">
+<div><p class="k">Autores</p><p class="v">Mamani Galindo, Renzo Gabriel<br>Ramos Yapo, Aquiles Taylor</p></div>
+<div><p class="k">Docente asesor</p><p class="v">Ing. Salinas Mena, Mateo Alejandro</p></div>
+<div><p class="k">Fecha</p><p class="v">Puno, diciembre de 2026</p></div>
+</div>
+<aside class="notes">Presentar el tema: se modeló la temperatura operativa interior de un ambiente con calefacción por piso radiante usando metodología de superficie de respuesta, con dos factores: temperatura del agua de impulsión y temperatura exterior.</aside>
+</section>
+
+<section id="problema">
+<p class="eyebrow">Planteamiento</p>
+<h2>En Puno, el piso radiante no siempre basta para estar en confort</h2>
+<div class="cards">
+<div class="card"><p class="tag">Contexto</p><h3>Clima frío de altura</h3><p>Durante las mediciones la temperatura exterior fue de −5,3 a 15,3 °C, con madrugadas bajo cero.</p></div>
+<div class="card"><p class="tag">Pregunta</p><h3>¿Qué mueve la temperatura interior?</h3><p>¿Cuánto dependen el confort de la temperatura del agua (Tw) y de la temperatura exterior (Te)?</p></div>
+<div class="card"><p class="tag">Objetivo</p><h3>Modelar y optimizar</h3><p>Ajustar un modelo de segundo orden por superficie de respuesta y ubicar la mejor condición de operación.</p></div>
+</div>
+<p class="note">Respuesta estudiada: temperatura operativa interior (Top). Rango de confort de referencia: 20 a 24 °C.</p>
+<aside class="notes">El problema es práctico: la vivienda tiene calefacción, pero no se sabe si con el agua más caliente se llega al confort ni cuánto pesa el clima exterior.</aside>
+</section>
+
+<section id="datos" class="alt foot">
+<p class="eyebrow">Datos</p>
+<h2>945 registros de campo en dos semanas</h2>
+<div class="cards">
+<div class="card"><p class="num">945</p><p>observaciones válidas, del 11 al 25 de setiembre de 2026</p></div>
+<div class="card"><p class="num">3</p><p>franjas por día: mañana, tarde y noche, de dos horas cada una</p></div>
+<div class="card"><p class="num">5 min</p><p>entre registros, con Tw, Te y la temperatura operativa interior</p></div>
+</div>
+<table class="tight">
+<tr><th>Variable</th><th>Rango observado</th><th>Codificación</th></tr>
+<tr><td>Tw: agua de impulsión</td><td>11,9 a 48,1 °C</td><td>x₁ = (Tw − 30) / 18,1</td></tr>
+<tr><td>Te: exterior</td><td>−5,3 a 15,3 °C</td><td>x₂ = (Te − 5) / 10,3</td></tr>
+<tr><td class="hi">Top: respuesta</td><td>5,7 a 20,2 °C (media 14,06)</td><td>—</td></tr>
+</table>
+<p class="source">Tw y Te casi no se relacionan (r = 0,059; VIF = 1,004), así que sus efectos se pueden separar.</p>
+<aside class="notes">Franjas: mañana de 05:00 a 07:00, tarde de 12:30 a 14:30 y noche de 20:00 a 22:00. Son datos de operación real, no un diseño planificado, y eso se discute en las limitaciones.</aside>
+</section>
+
+<section id="franjas" class="foot">
+<p class="eyebrow">Datos · franjas horarias</p>
+<h2>Top sigue al clima de cada franja</h2>
+<div class="figure"><img src="img/fig5_horarios.png" alt="Diagramas de caja de Tw, Te y Top por franja: mañana, tarde y noche" width="1500" height="540"></div>
+<p class="source">Top media: mañana 11,39 °C (Te 1,57) · tarde 16,66 °C (Te 12,51) · noche 14,13 °C (Te 5,47).</p>
+<aside class="notes">La mañana es la franja más fría dentro y fuera. En la tarde, con el exterior templado, se alcanzan los valores más altos de Top. La variación de Top entre franjas acompaña a la de Te más que a la de Tw.</aside>
+</section>
+
+<section id="modelo">
+<p class="eyebrow">Modelo de segundo orden</p>
+<h2>El modelo explica el 85 % de la variación</h2>
+<div class="card">
+<p class="tag">Variables codificadas</p>
+<p class="eq">ŷ = 13,392 + 1,979 x₁ + 4,084 x₂ − 0,167 x₁² + 0,576 x₂² − 0,579 x₁x₂</p>
+<p class="eq sm">Unidades reales: Top = 7,341 + 0,1554 Tw + 0,4354 Te − 0,00051 Tw² + 0,00543 Te² − 0,00311 Tw·Te</p>
+</div>
+<div class="cards">
+<div class="card"><p class="num">0,852</p><p>R² (ajustado 0,852 y de predicción 0,850)</p></div>
+<div class="card"><p class="num">0,99 °C</p><p>RMSE, con error absoluto medio de 0,78 °C</p></div>
+<div class="card"><p class="num">1084</p><p>F del modelo, p &lt; 0,001</p></div>
+</div>
+<aside class="notes">R² = 0,8524, R² ajustado = 0,8516, R² de predicción = 0,8504: casi iguales, señal de que el modelo no está sobreajustado. El término cuadrático de Tw (β11) no es significativo (p = 0,194).</aside>
+</section>
+
+<section id="efectos" class="alt">
+<p class="eyebrow">Resultados · efectos</p>
+<h2>Te pesa casi cuatro veces más que Tw</h2>
+<div class="cards">
+<div class="card"><p class="tag">Exterior (Te)</p><p class="num">+0,40 °C</p><p>en Top por cada grado más de Te. Correlación con Top: r = 0,833.</p></div>
+<div class="card"><p class="tag">Agua (Tw)</p><p class="num red">+0,11 °C</p><p>en Top por cada grado más de Tw. Correlación con Top: r = 0,438.</p></div>
+</div>
+<table class="tight">
+<tr><th>Prueba</th><th>Resultado</th></tr>
+<tr><td>Modelo completo</td><td class="hi">F = 1084,20; p &lt; 0,001</td></tr>
+<tr><td>Términos cuadráticos e interacción, en conjunto</td><td class="hi">F = 14,59; significativos</td></tr>
+<tr><td>Término cuadrático de Tw (β₁₁)</td><td class="lo">p = 0,194; no significativo</td></tr>
+</table>
+<aside class="notes">Pendientes medias: 0,396 °C de Top por °C de Te y 0,109 °C por °C de Tw. El clima manda; el agua caliente ayuda, pero menos. La curvatura en Tw no es significativa, la de Te sí aporta.</aside>
+</section>
+
+<section id="interaccion">
+<p class="eyebrow">Resultados · interacción</p>
+<h2>El agua caliente rinde más con frío afuera</h2>
+<div class="split">
+<div class="figure"><img src="img/fig6_interaccion.png" alt="Top frente a Tw para cinco valores de Te, con la franja de confort de 20 a 24 °C" width="780" height="560"></div>
+<div>
+<div class="card"><p class="tag">Pendiente de Top frente a Tw</p><p class="num">0,141</p><p>con Te = −5,3 °C</p><p class="num red">0,077</p><p>con Te = 15,3 °C</p></div>
+<p class="body">Ninguna curva llega a la franja de confort de 20 a 24 °C.</p>
+</div>
+</div>
+<aside class="notes">La interacción Tw·Te es negativa (−0,579 en variables codificadas). Cada línea es una temperatura exterior fija. Cuanto más frío afuera, más empinada la línea: subir Tw rinde casi el doble a −5,3 °C que a 15,3 °C. Aun así todas quedan por debajo de 20 °C.</aside>
+</section>
+
+<section id="superficie" class="alt">
+<p class="eyebrow">Resultados · superficie de respuesta</p>
+<h2>La superficie sube hacia Tw y Te altos</h2>
+<div class="split">
+<div class="figure"><img src="img/fig1_superficie.png" alt="Superficie de respuesta de Top en función de Tw y Te, con las observaciones" width="760" height="563"></div>
+<div>
+<p class="body">Los puntos son las 945 observaciones; la malla es el modelo ajustado.</p>
+<p class="body">La pendiente es mayor en la dirección de Te que en la de Tw.</p>
+<p class="body">La curvatura es leve: dentro de la región medida, el modelo se comporta casi como un plano inclinado.</p>
+</div>
+</div>
+<aside class="notes">Mostrar cómo la superficie crece hacia la esquina de Tw y Te altos. La curvatura existe, pero es suave dentro de los rangos observados.</aside>
+</section>
+
+<section id="canonico">
+<p class="eyebrow">Resultados · análisis canónico</p>
+<h2>El óptimo teórico es un punto silla</h2>
+<div class="cards">
+<div class="card"><p class="tag">Forma</p><p class="num">Silla</p><p>Autovalores −0,27 y 0,68, de signo opuesto: la superficie no tiene máximo.</p></div>
+<div class="card"><p class="tag">Ubicación</p><p class="num red">146,7 °C</p><p>de agua haría falta (x₁ = 6,45; x₂ = −0,30). Imposible en el sistema.</p></div>
+<div class="card"><p class="tag">Respuesta ahí</p><p class="num">19,15 °C</p><p>Ni en ese punto teórico se llega a 20 °C.</p></div>
+</div>
+<p class="note">Como no hay máximo dentro de la región, la mejor condición se busca en sus bordes.</p>
+<aside class="notes">Autovalores −0,2666 y 0,6758. El punto estacionario queda muy lejos de los datos (x₁ = 6,448), en Tw = 146,7 °C, fuera de cualquier operación real. Por eso la optimización se hace sobre la región observada.</aside>
+</section>
+
+<section id="contorno" class="alt">
+<p class="eyebrow">Resultados · mejor condición</p>
+<h2>La mejor condición está en la esquina</h2>
+<div class="split">
+<div class="figure"><img src="img/fig2_contorno.png" alt="Contornos de Top sobre Tw y Te, con una estrella en la mejor condición" width="760" height="570"></div>
+<div>
+<p class="body">El máximo dentro de la región medida aparece con el agua y el exterior más calientes:</p>
+<div class="card"><p class="tag">Mejor condición observada</p><p class="num">48,1 °C</p><p>de agua (Tw)</p><p class="num">15,3 °C</p><p>exterior (Te)</p></div>
+</div>
+</div>
+<aside class="notes">Los contornos se abren hacia la esquina superior derecha. La estrella marca la mejor condición dentro de los datos: Tw = 48,1 °C y Te = 15,3 °C.</aside>
+</section>
+
+<section id="mejor" class="accent">
+<p class="eyebrow">El hallazgo central</p>
+<div class="spacer"></div>
+<p class="statement">Aun en la mejor condición, el ambiente llega a 19,3 °C: por debajo de los 20 °C de confort.</p>
+<div class="spacer"></div>
+<div class="gains">
+<div class="gain"><p class="k">Top máxima predicha</p><p class="v">19,28</p></div>
+<div class="gain"><p class="k">Registros sobre 18 °C</p><p class="v">5,8 %</p></div>
+<div class="gain"><p class="k">Registros en 20 °C o más</p><p class="v">0,63 %</p></div>
+</div>
+<aside class="notes">Esta es la idea que deben llevarse: el sistema, tal como está, no alcanza el confort ni en su mejor punto. Subir más el agua tampoco es la salida, porque el piso ya llega a unos 29,7 °C, cerca del límite de 29 °C de ISO 11855-1.</aside>
+</section>
+
+<section id="adecuacion">
+<p class="eyebrow">Adecuación del modelo</p>
+<h2>Los residuos cumplen, salvo la autocorrelación</h2>
+<div class="split">
+<div class="figure"><img src="img/fig3_obs_pred.png" alt="Valores observados frente a predichos de Top" width="560" height="554"></div>
+<div>
+<table class="tight">
+<tr><th>Prueba</th><th>Resultado</th></tr>
+<tr><td>Normalidad, Kolmogórov–Smirnov</td><td class="hi">p = 0,300; normal</td></tr>
+<tr><td>Anderson–Darling</td><td>0,964</td></tr>
+<tr><td>Asimetría</td><td>−0,387, leve</td></tr>
+<tr><td>Durbin–Watson</td><td class="lo">0,516; autocorrelación</td></tr>
+</table>
+<p class="body">Los registros cada 5 minutos no son independientes: el error de uno se arrastra al siguiente.</p>
+</div>
+</div>
+<aside class="notes">Observados contra predichos se alinean bien con la diagonal. La normalidad se acepta. El Durbin–Watson bajo indica autocorrelación, propia de series tomadas cada 5 minutos; no invalida la tendencia, pero hace que los errores estándar sean optimistas.</aside>
+</section>
+
+<section id="conclusiones" class="alt">
+<p class="eyebrow">Conclusiones</p>
+<h2>Lo que muestran los datos</h2>
+<ol class="steps">
+<li>El modelo de segundo orden explica el 85,2 % de la variación de la temperatura operativa.</li>
+<li>La temperatura exterior es el factor dominante; la del agua aporta, pero menos.</li>
+<li>La interacción negativa hace que el agua caliente sea más útil cuando más frío hace afuera.</li>
+<li>El punto estacionario es una silla fuera de la región, en un Tw de 146,7 °C que no se puede operar.</li>
+<li>Ni en la mejor condición medida se alcanzan los 20 °C de confort: el máximo es 19,3 °C.</li>
+</ol>
+<aside class="notes">Cerrar los resultados con estas cinco ideas. La quinta es la que conecta con las recomendaciones: el problema no se resuelve solo con más temperatura de agua.</aside>
+</section>
+
+<section id="recomendaciones">
+<p class="eyebrow">Limitaciones y recomendaciones</p>
+<h2>Qué falta y qué sigue</h2>
+<div class="cols">
+<div>
+<h3>Limitaciones</h3>
+<ul class="plain">
+<li>Datos de operación real, no un diseño planificado.</li>
+<li>Autocorrelación entre registros cada 5 minutos.</li>
+<li>Faltan variables como radiación solar y caudal.</li>
+<li>Un solo ambiente y dos semanas de medición.</li>
+</ul>
+</div>
+<div>
+<h3>Recomendaciones</h3>
+<ul class="plain">
+<li>Mejorar la envolvente: aislamiento y hermeticidad.</li>
+<li>Controlar Tw por compensación climática según Te.</li>
+<li>Repetir con un diseño central compuesto planificado.</li>
+<li>Usar modelos con retardo e incluir radiación solar y caudal.</li>
+</ul>
+</div>
+</div>
+<p class="note">Subir más el agua tiene tope: el piso ya llega a unos 29,7 °C, cerca del límite de 29 °C de ISO 11855-1.</p>
+<aside class="notes">Las recomendaciones atacan la causa: la vivienda pierde calor y el control no se adapta al clima. Un diseño central compuesto daría un experimento planificado y permitiría separar mejor los efectos.</aside>
+</section>
+
+<section id="cierre" class="dark">
+<p class="eyebrow">Gracias</p>
+<div class="spacer"></div>
+<p class="statement">El clima manda: para llegar al confort hay que mejorar la vivienda y el control, no solo calentar más el agua.</p>
+<div class="spacer"></div>
+<p class="lead">Preguntas · Mamani Galindo, Renzo Gabriel y Ramos Yapo, Aquiles Taylor</p>
+<aside class="notes">Cerrar con la idea central y abrir preguntas. Tener a mano el análisis en Octave y Python por si piden reproducir el modelo.</aside>
+</section>
+
+</div>
+<div id="hud"></div>
+<script>
+const S=[...document.querySelectorAll('#stage>section')],st=document.getElementById('stage'),hud=document.getElementById('hud');
+let i=Math.max(0,Math.min(S.length-1,(parseInt(location.hash.slice(1))||1)-1));
+function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);st.style.transform=`translate(-50%,-50%) scale(${k})`}
+function show(){S.forEach((s,j)=>s.classList.toggle('on',j===i));hud.textContent=(i+1)+' / '+S.length;history.replaceState(null,'','#'+(i+1))}
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key))i=Math.min(S.length-1,i+1);else if(['ArrowLeft','PageUp'].includes(e.key))i=Math.max(0,i-1);else if(e.key==='Home')i=0;else if(e.key==='End')i=S.length-1;else return;e.preventDefault();show()});
+addEventListener('click',e=>{i=e.clientX>innerWidth/2?Math.min(S.length-1,i+1):Math.max(0,i-1);show()});
+addEventListener('resize',fit);fit();show();
+</script></body></html>

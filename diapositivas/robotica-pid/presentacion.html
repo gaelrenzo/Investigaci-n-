@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sintonía PID de un motor DC como articulación robótica</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap">
+<style>
+html,body{margin:0;height:100%;background:#111;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center}
+section{position:absolute;inset:0;width:1920px;height:1080px;box-sizing:border-box;display:none!important}
+section.on{display:flex!important}
+aside.notes{display:none}
+#hud{position:fixed;right:16px;bottom:12px;color:#aaa;font:14px Arial;z-index:9}
+@media print{html,body{background:none;overflow:visible;height:auto}#stage{position:static;transform:none!important}section{position:relative;display:flex!important;page-break-after:always}#hud{display:none}}
+@page{size:1920px 1080px;margin:0}
+:root{--ink:#14213D;--paper:#F6F5F0;--paper2:#E8ECF1;--blue:#1F4E79;--red:#A93226;--muted:#4A5568;--soft:#BFCADB;--amber:#F2A65A;--line:#C9D1DB}
+section{padding:128px;background:var(--paper);color:var(--ink);font-family:'Inter',Arial,sans-serif;display:flex;flex-direction:column;gap:40px}
+section.alt{background:var(--paper2)}
+section.dark{background:var(--ink);color:var(--paper)}
+section.accent{background:var(--blue);color:var(--paper)}
+section.foot{padding:128px 128px 160px}
+h1,h2,h3,.big,.num{font-family:'Space Grotesk',Georgia,sans-serif;margin:0}
+h1{font-size:96px;line-height:1.05;font-weight:700;letter-spacing:-1px}
+h2{font-size:64px;line-height:1.1;font-weight:700;letter-spacing:-0.5px}
+h3{font-size:32px;line-height:1.2;font-weight:600}
+p{margin:0;font-size:32px;line-height:1.4}
+.eyebrow{font-size:24px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--blue)}
+.dark .eyebrow,.accent .eyebrow{color:var(--amber)}
+.lead{font-size:40px;line-height:1.35;color:var(--muted);max-width:1500px}
+.dark .lead{color:var(--soft)}
+.accent .lead{color:#DCE6F2}
+.body{color:var(--muted)}
+.dark .body{color:var(--soft)}
+.small{font-size:24px;line-height:1.4}
+.source{position:absolute;left:128px;bottom:64px;width:1664px;font-size:24px;color:var(--muted)}
+.dark .source{color:var(--soft)}
+.cards{display:flex;gap:32px}
+.card{flex:1;background:#FFFFFF;border:2px solid var(--line);border-radius:16px;padding:40px;display:flex;flex-direction:column;gap:16px}
+.alt .card{background:var(--paper)}
+.dark .card{background:#1D2D50;border-color:#2E4370}
+.card p{font-size:28px;line-height:1.4;color:var(--muted)}
+.dark .card p{color:var(--soft)}
+.card .num{font-size:72px;line-height:1;font-weight:700;color:var(--blue)}
+.dark .card .num{color:var(--amber)}
+.card .num.red{color:var(--red)}
+.card .tag{font-size:24px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--blue)}
+.dark .card .tag{color:var(--amber)}
+.split{display:flex;gap:64px;align-items:center;flex:1}
+.split>div{flex:1;display:flex;flex-direction:column;gap:28px}
+.figure{background:#FFFFFF;border:2px solid var(--line);border-radius:16px;padding:24px;display:flex;align-items:center;justify-content:center}
+.figure img{object-fit:contain}
+table{border-collapse:collapse;width:100%;font-size:28px}
+th{font-family:'Space Grotesk',Georgia,sans-serif;font-weight:600;text-align:left;padding:14px 20px;border-bottom:3px solid var(--ink);font-size:28px}
+td{padding:14px 20px;border-bottom:1px solid var(--line);color:var(--ink)}
+td.hi{font-weight:600;color:var(--blue)}
+td.lo{color:var(--red);font-weight:600}
+.formula{font-family:'Space Grotesk',Georgia,sans-serif;font-size:72px;font-weight:600;color:var(--blue)}
+.big{font-size:180px;line-height:1;font-weight:700}
+.statement{font-family:'Space Grotesk',Georgia,sans-serif;font-size:72px;line-height:1.15;font-weight:600;max-width:1600px}
+.gains{display:flex;gap:48px}
+.gain{display:flex;flex-direction:column;gap:8px}
+.gain .k{font-size:32px;font-weight:600;color:#DCE6F2}
+.gain .v{font-family:'Space Grotesk',Georgia,sans-serif;font-size:160px;line-height:1;font-weight:700;color:var(--paper)}
+.meta{display:flex;gap:64px}
+.meta div{display:flex;flex-direction:column;gap:8px}
+.meta .k{font-size:24px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--amber)}
+.meta .v{font-size:28px;color:var(--paper);line-height:1.4}
+ol.steps{margin:0;padding-left:48px;font-size:32px;line-height:1.45;display:flex;flex-direction:column;gap:20px;color:var(--ink)}
+.dark ol.steps{color:var(--paper)}
+.spacer{flex:1}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+.cards .card,.gain,.meta div{animation:rise .5s ease-out both}
+.cards .card:nth-child(2),.gain:nth-child(2),.meta div:nth-child(2){animation-delay:.12s}
+.cards .card:nth-child(3),.gain:nth-child(3),.meta div:nth-child(3){animation-delay:.24s}
+.cards .card:nth-child(4){animation-delay:.36s}
+.tight td,.tight th{padding:10px 20px}
+
+</style></head><body>
+<div id="stage">
+<section id="cover" class="dark" data-transition="fade">
+<p class="eyebrow">Metodología de la Investigación · FIMES · UNA Puno</p>
+<div class="spacer"></div>
+<h1>Sintonía PID de un motor DC como articulación robótica</h1>
+<p class="lead">Efecto de Kp, Ki y Kd sobre la respuesta de posición, por diseño factorial 2³ en simulación</p>
+<div class="spacer"></div>
+<div class="meta">
+<div><p class="k">Autores</p><p class="v">Mamani Galindo, Renzo Gabriel<br>Ramos Yapo, Aquiles Taylor</p></div>
+<div><p class="k">Docente</p><p class="v">Ing. Salinas Mena, Mateo Alejandro</p></div>
+<div><p class="k">Fecha</p><p class="v">Puno, diciembre de 2026</p></div>
+</div>
+<aside class="notes">Presentar el tema: cómo influyen las tres ganancias del PID en la posición de una articulación robótica movida por un motor DC. Todo el experimento se hizo por simulación en Python.</aside>
+</section>
+
+<section id="problema">
+<p class="eyebrow">El problema</p>
+<h2>Las articulaciones de bajo costo se sintonizan a ojo</h2>
+<div class="split">
+<div>
+<p class="body">Los brazos robóticos didácticos mueven cada articulación con un motorreductor DC, un encoder y un PID en un microcontrolador.</p>
+<p class="body">Las ganancias se ajustan por prueba y error o con Ziegler–Nichols, y eso deja sobreimpulsos altos y oscilaciones (Africa et al., 2023; Suseno y Ma’arif, 2021).</p>
+</div>
+<div class="card">
+<p class="tag">Pregunta de investigación</p>
+<h3>¿Cómo influyen Kp, Ki y Kd y sus interacciones en la respuesta de posición de un motor DC usado como articulación robótica?</h3>
+</div>
+</div>
+<aside class="notes">Un sobreimpulso en la articulación lleva el efector final más allá de la posición pedida y puede golpear la pieza. Los trabajos revisados optimizan ganancias con algoritmos, pero pocos miden con un diseño experimental cuánto aporta cada ganancia. En la FIMES no hay un procedimiento documentado.</aside>
+</section>
+
+<section id="objetivos" class="alt">
+<p class="eyebrow">Objetivos</p>
+<h2>Medir el efecto de cada ganancia y hallar una sintonía mejor</h2>
+<p class="lead">Objetivo general: determinar el efecto de Kp, Ki y Kd y sus interacciones en la respuesta de posición de la articulación.</p>
+<div class="cards">
+<div class="card"><p class="tag">OE1</p><h3>Comparar con Ziegler–Nichols</h3><p>IAE, sobreimpulso y tiempo de establecimiento frente a la sintonía optimizada.</p></div>
+<div class="card"><p class="tag">OE2</p><h3>Estimar efectos</h3><p>Efectos principales e interacciones con un factorial 2³ y ANOVA (α = 0,05).</p></div>
+<div class="card"><p class="tag">OE3</p><h3>Modelar y optimizar</h3><p>Regresión múltiple de cada respuesta y la combinación de menor IAE con Mp ≤ 5 %.</p></div>
+</div>
+<aside class="notes">Tres objetivos específicos, uno por cada técnica del curso: comparación de medias, diseño factorial con ANOVA y regresión múltiple.</aside>
+</section>
+
+<section id="modelo">
+<p class="eyebrow">Método</p>
+<h2>Una articulación de un grado de libertad, simulada en Python</h2>
+<div class="split">
+<div>
+<p class="formula" style="font-size:44px;white-space:nowrap">G(s) = 0,90 / [s (0,08 s + 1)]</p>
+<p class="body">Motorreductor de 12 V y unos 100 rpm con su eslabón, girando en plano horizontal para que la gravedad no actúe como carga. Escalón de 0° a 90°.</p>
+<p class="body small">Enfoque cuantitativo, tipo aplicada, nivel explicativo, diseño experimental por simulación.</p>
+</div>
+<div class="cards" style="flex-wrap:wrap">
+<div class="card" style="flex:1 1 40%"><p class="num">10 ms</p><p>retardo de cómputo y PWM</p></div>
+<div class="card" style="flex:1 1 40%"><p class="num">±12 V</p><p>saturación de la tensión de mando</p></div>
+<div class="card" style="flex:1 1 40%"><p class="num">1320</p><p>cuentas por vuelta del encoder</p></div>
+<div class="card" style="flex:1 1 40%"><p class="num">5 ms</p><p>período del PID discreto</p></div>
+</div>
+</div>
+<aside class="notes">En cada corrida K se multiplica por un factor aleatorio con 3 % de desviación y τ con 8 %, para imitar la dispersión de un motor real entre arranques. Semilla fija 2026: cualquiera puede repetir el experimento.</aside>
+</section>
+
+<section id="diseno" class="alt">
+<p class="eyebrow">Diseño experimental</p>
+<h2>Factorial 2³ con réplicas y puntos centrales</h2>
+<div class="split">
+<div>
+<table>
+<tr><th>Factor</th><th>Nivel −1</th><th>Centro</th><th>Nivel +1</th></tr>
+<tr><td>A: Kp (V/rad)</td><td>10</td><td>17,5</td><td>25</td></tr>
+<tr><td>B: Ki (V/(rad·s))</td><td>0</td><td>10</td><td>20</td></tr>
+<tr><td>C: Kd (V·s/rad)</td><td>0,3</td><td>0,75</td><td>1,2</td></tr>
+</table>
+<p class="body small">Respuestas: sobreimpulso Mp (%), tiempo de establecimiento ts al 2 % (s) y error integral IAE (rad·s).</p>
+</div>
+<div class="cards" style="flex-direction:column;gap:24px">
+<div class="card"><p class="num">24 + 4</p><p>corridas del factorial (8 tratamientos × 3 réplicas) y puntos centrales</p></div>
+<div class="card"><p class="num">10</p><p>corridas para comparar con Ziegler–Nichols, 5 con cada sintonía</p></div>
+<div class="card"><p class="num">100</p><p>plantas con K y τ variados ±30 % para la robustez</p></div>
+</div>
+</div>
+<aside class="notes">El orden de las corridas se sortea con semilla 2026. Cada respuesta se analiza con ANOVA de efectos principales e interacciones, más una prueba de curvatura con los puntos centrales.</aside>
+</section>
+
+<section id="anova" class="foot">
+<p class="eyebrow">Resultados · ANOVA</p>
+<h2>Las tres ganancias y sus interacciones dobles son significativas</h2>
+<table class="tight">
+<tr><th>Efecto</th><th>Mp: F (p)</th><th>ts: F (p)</th><th>IAE: F (p)</th></tr>
+<tr><td>A: Kp</td><td>9,98 (0,006)</td><td>885,4 (&lt; 0,001)</td><td>1039,7 (&lt; 0,001)</td></tr>
+<tr><td>B: Ki</td><td>330,2 (&lt; 0,001)</td><td>965,9 (&lt; 0,001)</td><td>401,0 (&lt; 0,001)</td></tr>
+<tr><td>C: Kd</td><td>491,4 (&lt; 0,001)</td><td>152,9 (&lt; 0,001)</td><td>456,5 (&lt; 0,001)</td></tr>
+<tr><td>AB</td><td>283,2 (&lt; 0,001)</td><td>563,6 (&lt; 0,001)</td><td>228,6 (&lt; 0,001)</td></tr>
+<tr><td>AC</td><td>255,2 (&lt; 0,001)</td><td>650,5 (&lt; 0,001)</td><td>682,7 (&lt; 0,001)</td></tr>
+<tr><td>BC</td><td>6,12 (0,025)</td><td>35,1 (&lt; 0,001)</td><td>27,8 (&lt; 0,001)</td></tr>
+<tr><td>ABC</td><td>12,83 (0,003)</td><td>2,24 (0,154), no signif.</td><td>1,01 (0,329), no signif.</td></tr>
+<tr><td class="hi">R² ajustado</td><td class="hi">0,984</td><td class="hi">0,993</td><td class="hi">0,992</td></tr>
+</table>
+<p class="source">gl = 1 por efecto y 16 para el error. Fuente: experimento por simulación (pid_doe.py).</p>
+<aside class="notes">Se rechaza la hipótesis nula general. La interacción triple solo es significativa para Mp. Los tres modelos superan R² ajustado de 0,80, lo que apoya H3. La curvatura es significativa en Mp (p = 0,001) e IAE (p = 0,019), no en ts.</aside>
+</section>
+
+<section id="efectos" class="alt">
+<p class="eyebrow">Resultados · efectos</p>
+<h2>Kd frena el sobreimpulso y Ki lo dispara</h2>
+<div class="cards">
+<div class="card"><p class="tag">Kd de 0,3 a 1,2</p><p class="num">−8,8 pts</p><p>de sobreimpulso en promedio, unos 8° menos de sobrepaso. Es el mayor efecto a favor.</p></div>
+<div class="card"><p class="tag">Ki de 0 a 20</p><p class="num red">+7,2 pts</p><p>de sobreimpulso en promedio, unos 6,5° más. La planta ya integra, así que Ki no hace falta en plano horizontal.</p></div>
+<div class="card"><p class="tag">Kp más alto</p><p class="num">ts e IAE ↓</p><p>Subir Kp acelera la respuesta, pero solo conviene si Kd también es alto (interacción AC negativa).</p></div>
+</div>
+<p class="body small">Mp = 10,01 + 0,63A + 3,61B − 4,40C − 3,34AB − 3,17AC + 0,49BC − 0,71ABC (variables codificadas)</p>
+<aside class="notes">El efecto se lee como el doble del coeficiente codificado: Kd −4,40 da −8,8 puntos; Ki +3,61 da +7,2 puntos. Esto confirma H2.</aside>
+</section>
+
+<section id="interaccion" class="foot">
+<p class="eyebrow">Resultados · interacción Kp × Kd</p>
+<h2>Subir Kp solo conviene si Kd también es alto</h2>
+<div class="split">
+<div style="flex:0 0 640px">
+<p class="body">Con Kd = 0,3, pasar Kp de 10 a 25 eleva el sobreimpulso de 4,9 % a 17,7 %.</p>
+<p class="body">Con Kd = 1,2, el mismo cambio lo deja en 3,0 % y baja ts de 0,89 s a 0,51 s.</p>
+</div>
+<div class="figure"><img src="img/fig_interaccion.png" alt="Gráfico de interacción: sobreimpulso medio frente a Kp de 10 a 25. Con Kd = 0,3 sube de unos 10,6 % a 18,2 %; con Kd = 1,2 baja de unos 8,2 % a 3,1 %, por debajo de la línea del límite de 5 %." style="width:840px;height:519px"></div>
+</div>
+<p class="source">Sobreimpulso medio por nivel de Kp y Kd, promediado sobre Ki. Fuente: experimento por simulación.</p>
+<aside class="notes">Las líneas se cruzan: ese cruce es la interacción AC. Con Kd alto, más Kp acelera sin pagar en sobreimpulso. Con Kd bajo, más Kp empeora todo.</aside>
+</section>
+
+<section id="optimo" class="accent">
+<p class="eyebrow">Sintonía optimizada</p>
+<h2>La combinación de menor IAE con Mp ≤ 5 %</h2>
+<div class="spacer"></div>
+<div class="gains">
+<div class="gain"><p class="k">Kp</p><p class="v">25</p></div>
+<div class="gain"><p class="k">Ki</p><p class="v">0</p></div>
+<div class="gain"><p class="k">Kd</p><p class="v">1,2</p></div>
+</div>
+<div class="spacer"></div>
+<p class="lead">Predicción del modelo: IAE = 0,264 rad·s, Mp = 3,0 % y ts = 0,51 s. En las 8 corridas con estas ganancias, Mp quedó entre 0,5 % y 4,5 %.</p>
+<aside class="notes">Búsqueda en una malla de 21 × 21 × 21 puntos dentro de la región. El óptimo cae en una esquina (A = +1, B = −1, C = +1). Regla práctica para el laboratorio: empezar con estos valores en un motorreductor parecido.</aside>
+</section>
+
+<section id="comparacion" class="foot">
+<p class="eyebrow">Resultados · comparación</p>
+<h2>Frente a Ziegler–Nichols, el IAE baja 55 %</h2>
+<table>
+<tr><th>Indicador</th><th>Ziegler–Nichols (n = 5)</th><th>Optimizada (n = 5)</th><th>p (t de Welch)</th></tr>
+<tr><td>Sobreimpulso Mp (%)</td><td class="lo">15,51 ± 0,52</td><td class="hi">0,82 ± 0,24</td><td>&lt; 0,001</td></tr>
+<tr><td>Tiempo de establecimiento ts (s)</td><td class="lo">más de 3, no se estabiliza</td><td class="hi">0,476 ± 0,021</td><td>&lt; 0,001</td></tr>
+<tr><td>Error integral IAE (rad·s)</td><td class="lo">0,561 ± 0,005</td><td class="hi">0,252 ± 0,007</td><td>&lt; 0,001</td></tr>
+</table>
+<div class="cards">
+<div class="card"><p class="num red">≈ 14°</p><p>se pasa el brazo con Ziegler–Nichols al girar 90°: llega a unos 104°.</p></div>
+<div class="card"><p class="num">&lt; 1°</p><p>se pasa con la sintonía optimizada, y queda dentro de ±1,8° en 0,48 s.</p></div>
+</div>
+<p class="source">Ganancias Ziegler–Nichols: Ku = 91,1 y Tu = 0,204 s, de donde Kp = 54,7, Ki = 536,4 y Kd = 1,39.</p>
+<aside class="notes">Con Ziegler–Nichols la tensión de mando llega al límite de ±12 V y el brazo oscila sin asentar. Esto apoya H1.</aside>
+</section>
+
+<section id="respuesta" class="alt foot">
+<p class="eyebrow">Resultados · respuesta al escalón</p>
+<h2>Ziegler–Nichols oscila; la optimizada se asienta</h2>
+<div class="split">
+<div>
+<p class="body">Con Ziegler–Nichols el eslabón llega a unos 104° y sigue oscilando entre 80° y 100° más allá de 1,5 s, con la tensión saturada en ±12 V.</p>
+<p class="body">Con la sintonía optimizada apenas pasa de 90°, se asienta hacia 0,8 s y la tensión vuelve a 0 V.</p>
+</div>
+<div class="figure" style="flex:0 0 auto"><img src="img/fig_respuesta.png" alt="Respuesta a un escalón de 90°. Arriba, posición frente al tiempo de 0 a 1,5 s: Ziegler–Nichols sube hasta unos 104° y oscila entre unos 80° y 100°; la optimizada llega a unos 90°, baja a unos 84° y se asienta en 90°. Abajo, la tensión de mando: Ziegler–Nichols oscila entre +12 y −12 V; la optimizada cae a unos −6,5 V y vuelve a 0 V." style="width:620px;height:584px"></div>
+</div>
+<p class="source">Planta nominal, escalón de 0° a 90°. Fuente: experimento por simulación (figs.py).</p>
+<aside class="notes">La banda gris marca ±2 % alrededor de 90°. La curva roja nunca entra en ella dentro de la ventana.</aside>
+</section>
+
+<section id="robustez" class="dark foot">
+<p class="eyebrow">Robustez</p>
+<h2>La ventaja aguanta errores de ±30 % en K y τ</h2>
+<div class="cards">
+<div class="card"><p class="tag">Plantas con Mp ≤ 5 %</p><p class="num" style="font-size:56px">98 de 100</p><p>con la optimizada; Ziegler–Nichols, 0 de 100.</p></div>
+<div class="card"><p class="tag">Mp medio</p><p class="num" style="font-size:56px">1,8 %</p><p>frente a 15,8 % con Ziegler–Nichols. Peor caso optimizada: 5,5 %.</p></div>
+<div class="card"><p class="tag">ts mediano</p><p class="num" style="font-size:56px">0,53 s</p><p>máximo 0,69 s; con Ziegler–Nichols solo 3 de 100 se estabilizan en 3 s.</p></div>
+<div class="card"><p class="tag">IAE medio</p><p class="num" style="font-size:56px">0,263</p><p>rad·s, frente a 0,568 con Ziegler–Nichols.</p></div>
+</div>
+<p class="lead">Como el estudio no se valida en un motor físico, la conclusión no depende de que el modelo sea exacto.</p>
+<p class="source">100 plantas con K y τ sorteados entre 70 % y 130 % del valor nominal (semilla 7). Fuente: robustez.py.</p>
+<aside class="notes">Solo 2 de las 100 plantas pasan ligeramente el límite de 5 % con la sintonía optimizada.</aside>
+</section>
+
+<section id="conclusiones">
+<p class="eyebrow">Conclusiones</p>
+<h2>Lo que mostró el experimento</h2>
+<ol class="steps">
+<li>Kp, Ki, Kd y sus interacciones dobles afectan de forma significativa (p &lt; 0,05) al sobreimpulso, al tiempo de establecimiento y al IAE.</li>
+<li>Kd es el factor que más reduce el sobreimpulso y Ki el que más lo aumenta.</li>
+<li>Los modelos de regresión explican más del 98 % de la variación (R² ajustado de 0,984 a 0,993).</li>
+<li>Kp = 25, Ki = 0 y Kd = 1,2 reduce el IAE en 55 % y lleva el sobreimpulso de 15,5 % a menos de 1 % frente a Ziegler–Nichols.</li>
+<li>El modelo de segundo orden lo explica: Kp fija la rapidez (ωn) y Kd el amortiguamiento (ζ = 0,78 en el óptimo).</li>
+</ol>
+<aside class="notes">Recordar que todo sale de simulación; la robustez con 100 plantas respalda la comparación, pero la validación física queda como trabajo futuro.</aside>
+</section>
+
+<section id="futuro" class="alt">
+<p class="eyebrow">Límites y trabajo futuro</p>
+<h2>Qué falta para llevarlo al laboratorio</h2>
+<div class="cards">
+<div class="card"><h3>Validar en un motor real</h3><p>Montaje con motorreductor, encoder, puente H y Arduino, identificando antes K y τ con un escalón en lazo abierto.</p></div>
+<div class="card"><h3>Ampliar la región</h3><p>El óptimo cayó en una esquina y hay curvatura: probar ascenso por máxima pendiente o un diseño central compuesto.</p></div>
+<div class="card"><h3>Plano vertical</h3><p>Con gravedad, Ki = 0 deja error final: repetir el experimento con un término integral pequeño.</p></div>
+<div class="card"><h3>Más articulaciones</h3><p>Aplicar el mismo procedimiento a cada articulación de un brazo de varios grados de libertad.</p></div>
+</div>
+<aside class="notes">Decir los límites con claridad ayuda en las preguntas del jurado: el estudio es por simulación, el óptimo está en el borde de la región y el eslabón gira en horizontal.</aside>
+</section>
+
+<section id="cierre" class="dark">
+<p class="eyebrow">Gracias</p>
+<div class="spacer"></div>
+<p class="statement">Un diseño factorial dice cuánto pesa cada ganancia, en lugar de ajustarlas a ojo.</p>
+<div class="spacer"></div>
+<p class="lead">Preguntas · Mamani Galindo, Renzo Gabriel y Ramos Yapo, Aquiles Taylor</p>
+<aside class="notes">Cerrar con la idea central y abrir preguntas. Tener a mano el repositorio con los scripts por si piden reproducir los resultados.</aside>
+</section>
+
+</div>
+<div id="hud"></div>
+<script>
+const S=[...document.querySelectorAll('#stage>section')],st=document.getElementById('stage'),hud=document.getElementById('hud');
+let i=Math.max(0,Math.min(S.length-1,(parseInt(location.hash.slice(1))||1)-1));
+function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);st.style.transform=`translate(-50%,-50%) scale(${k})`}
+function show(){S.forEach((s,j)=>s.classList.toggle('on',j===i));hud.textContent=(i+1)+' / '+S.length;history.replaceState(null,'','#'+(i+1))}
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key))i=Math.min(S.length-1,i+1);else if(['ArrowLeft','PageUp'].includes(e.key))i=Math.max(0,i-1);else if(e.key==='Home')i=0;else if(e.key==='End')i=S.length-1;else return;e.preventDefault();show()});
+addEventListener('click',e=>{i=e.clientX>innerWidth/2?Math.min(S.length-1,i+1):Math.max(0,i-1);show()});
+addEventListener('resize',fit);fit();show();
+</script></body></html>

@@ -1,0 +1,15 @@
+<section id="modelo" class="alt">
+<p class="eyebrow">Modelo de regresión</p>
+<h2>Dos indicadoras separan el aislante del piso</h2>
+<div class="card">
+<p class="tag">Regresión lineal múltiple, 216 bloques (referencia: mañana)</p>
+<p class="eq">T_op = 9,00 − 0,07 A + 3,30 P + 0,289 T_ext + 2,87 Tarde + 1,63 Noche</p>
+<p class="eq sm">A = aislante (1 en E2 y E3) · P = piso (1 en E3) · T_ext = temperatura exterior, °C</p>
+</div>
+<div class="cards">
+<div class="card"><p class="num">0,863</p><p>R² ajustado: el modelo explica el 86,3 % de la variación</p></div>
+<div class="card"><p class="num">271,2</p><p>F del modelo, p &lt; 0,001</p></div>
+<div class="card"><p class="num">1,37</p><p>Durbin–Watson con bloques (0,24 con lecturas sueltas)</p></div>
+</div>
+<aside>El modelo descuenta la temperatura exterior y el horario. El coeficiente de Aislante mide E2 − E1; el de Piso mide E3 − E2. Se reportan también intervalos robustos de Newey–West con 3 rezagos.</aside>
+</section>

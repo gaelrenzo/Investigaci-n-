@@ -1,0 +1,21 @@
+<section id="diseno" class="alt">
+<p class="eyebrow">Diseño experimental</p>
+<h2>Factorial 2³ con réplicas y puntos centrales</h2>
+<div class="split">
+<div>
+<table>
+<tr><th>Factor</th><th>Nivel −1</th><th>Centro</th><th>Nivel +1</th></tr>
+<tr><td>A: Kp (V/rad)</td><td>10</td><td>17,5</td><td>25</td></tr>
+<tr><td>B: Ki (V/(rad·s))</td><td>0</td><td>10</td><td>20</td></tr>
+<tr><td>C: Kd (V·s/rad)</td><td>0,3</td><td>0,75</td><td>1,2</td></tr>
+</table>
+<p class="body small">Respuestas: sobreimpulso Mp (%), tiempo de establecimiento ts al 2 % (s) y error integral IAE (rad·s).</p>
+</div>
+<div class="cards" style="flex-direction:column;gap:24px">
+<div class="card"><p class="num">24 + 4</p><p>corridas del factorial (8 tratamientos × 3 réplicas) y puntos centrales</p></div>
+<div class="card"><p class="num">10</p><p>corridas para comparar con Ziegler–Nichols, 5 con cada sintonía</p></div>
+<div class="card"><p class="num">100</p><p>plantas con K y τ variados ±30 % para la robustez</p></div>
+</div>
+</div>
+<aside>El orden de las corridas se sortea con semilla 2026. Cada respuesta se analiza con ANOVA de efectos principales e interacciones, más una prueba de curvatura con los puntos centrales.</aside>
+</section>

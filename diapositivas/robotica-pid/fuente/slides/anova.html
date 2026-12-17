@@ -1,0 +1,17 @@
+<section id="anova" class="foot">
+<p class="eyebrow">Resultados · ANOVA</p>
+<h2>Las tres ganancias y sus interacciones dobles son significativas</h2>
+<table class="tight">
+<tr><th>Efecto</th><th>Mp: F (p)</th><th>ts: F (p)</th><th>IAE: F (p)</th></tr>
+<tr><td>A: Kp</td><td>9,98 (0,006)</td><td>885,4 (&lt; 0,001)</td><td>1039,7 (&lt; 0,001)</td></tr>
+<tr><td>B: Ki</td><td>330,2 (&lt; 0,001)</td><td>965,9 (&lt; 0,001)</td><td>401,0 (&lt; 0,001)</td></tr>
+<tr><td>C: Kd</td><td>491,4 (&lt; 0,001)</td><td>152,9 (&lt; 0,001)</td><td>456,5 (&lt; 0,001)</td></tr>
+<tr><td>AB</td><td>283,2 (&lt; 0,001)</td><td>563,6 (&lt; 0,001)</td><td>228,6 (&lt; 0,001)</td></tr>
+<tr><td>AC</td><td>255,2 (&lt; 0,001)</td><td>650,5 (&lt; 0,001)</td><td>682,7 (&lt; 0,001)</td></tr>
+<tr><td>BC</td><td>6,12 (0,025)</td><td>35,1 (&lt; 0,001)</td><td>27,8 (&lt; 0,001)</td></tr>
+<tr><td>ABC</td><td>12,83 (0,003)</td><td>2,24 (0,154), no signif.</td><td>1,01 (0,329), no signif.</td></tr>
+<tr><td class="hi">R² ajustado</td><td class="hi">0,984</td><td class="hi">0,993</td><td class="hi">0,992</td></tr>
+</table>
+<p class="source">gl = 1 por efecto y 16 para el error. Fuente: experimento por simulación (pid_doe.py).</p>
+<aside>Se rechaza la hipótesis nula general. La interacción triple solo es significativa para Mp. Los tres modelos superan R² ajustado de 0,80, lo que apoya H3. La curvatura es significativa en Mp (p = 0,001) e IAE (p = 0,019), no en ts.</aside>
+</section>

@@ -1,0 +1,18 @@
+<section id="modelo">
+<p class="eyebrow">Método</p>
+<h2>Una articulación de un grado de libertad, simulada en Python</h2>
+<div class="split">
+<div>
+<p class="formula" style="font-size:44px;white-space:nowrap">G(s) = 0,90 / [s (0,08 s + 1)]</p>
+<p class="body">Motorreductor de 12 V y unos 100 rpm con su eslabón, girando en plano horizontal para que la gravedad no actúe como carga. Escalón de 0° a 90°.</p>
+<p class="body small">Enfoque cuantitativo, tipo aplicada, nivel explicativo, diseño experimental por simulación.</p>
+</div>
+<div class="cards" style="flex-wrap:wrap">
+<div class="card" style="flex:1 1 40%"><p class="num">10 ms</p><p>retardo de cómputo y PWM</p></div>
+<div class="card" style="flex:1 1 40%"><p class="num">±12 V</p><p>saturación de la tensión de mando</p></div>
+<div class="card" style="flex:1 1 40%"><p class="num">1320</p><p>cuentas por vuelta del encoder</p></div>
+<div class="card" style="flex:1 1 40%"><p class="num">5 ms</p><p>período del PID discreto</p></div>
+</div>
+</div>
+<aside>En cada corrida K se multiplica por un factor aleatorio con 3 % de desviación y τ con 8 %, para imitar la dispersión de un motor real entre arranques. Semilla fija 2026: cualquiera puede repetir el experimento.</aside>
+</section>
