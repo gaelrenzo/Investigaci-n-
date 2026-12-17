@@ -1,0 +1,45 @@
+Fuente: proyecto_octave/datos/HORARIOS_DATOS_CONSISTEMA_2_semanas.xlsx  (n = 1215)
+
+Temperatura del piso (°C), medias
+  semana_1  centro 15.99  extremo 13.96  puerta  6.72
+  semana_2  centro 17.16  extremo 15.39  puerta  7.82
+  total     centro 16.61  extremo 14.73  puerta  7.30
+  centro_menos_puerta: {'n': 1215, 'media_dif': 9.31, 'ic95': [9.13, 9.49], 't': 101.23, 'p': 0.0}
+  extremo_menos_puerta: {'n': 1215, 'media_dif': 7.42, 'ic95': [7.27, 7.57], 't': 96.99, 'p': 0.0}
+  centro_menos_extremo: {'n': 1215, 'media_dif': 1.89, 'ic95': [1.82, 1.96], 't': 50.9, 'p': 1.99e-303}
+
+Top interior − Top exterior (°C)
+  total   {'n': 1215, 'media_dif': 6.52, 'ic95': [6.31, 6.74], 't': 59.46, 'p': 0.0}
+  Mañana  {'n': 405, 'media_dif': 9.35, 'ic95': [9.09, 9.61], 't': 70.32, 'p': 1e-228}
+  Noche   {'n': 405, 'media_dif': 7.92, 'ic95': [7.66, 8.18], 't': 60.3, 'p': 4.06e-204}
+  Tarde   {'n': 405, 'media_dif': 2.3, 'ic95': [2.16, 2.43], 't': 33.49, 'p': 1.21e-118}
+
+modelo_semana_1: n = 441, R² = 0.886, R² aj = 0.885, RMSE = 0.84 °C, efecto de +1 DE: {'entrada': 0.55, 'te': 1.35}
+  Intercept                                     b =    8.558  EE =  0.266  p = 5.34e-227
+  C(zona)[T.P2]                                 b =    0.623  EE =  0.142  p = 1.23e-05
+  C(zona)[T.P3]                                 b =    1.129  EE =  0.181  p = 4.56e-10
+  C(horario, Treatment('Mañana'))[T.Noche]      b =    1.400  EE =  0.209  p = 1.95e-11
+  C(horario, Treatment('Mañana'))[T.Tarde]      b =    2.057  EE =  0.536  p = 0.000124
+  entrada                                       b =    0.056  EE =  0.009  p = 9.4e-10
+  te                                            b =    0.247  EE =  0.032  p = 1.17e-14
+
+modelo_semana_2: n = 504, R² = 0.899, R² aj = 0.897, RMSE = 0.84 °C, efecto de +1 DE: {'entrada': 0.68, 'te': 2.46}
+  Intercept                                     b =    8.349  EE =  0.229  p = 2.77e-290
+  C(zona)[T.P2]                                 b =    0.582  EE =  0.139  p = 2.65e-05
+  C(zona)[T.P3]                                 b =    1.131  EE =  0.178  p = 1.97e-10
+  C(horario, Treatment('Mañana'))[T.Noche]      b =    0.545  EE =  0.180  p = 0.00245
+  C(horario, Treatment('Mañana'))[T.Tarde]      b =   -0.445  EE =  0.375  p = 0.235
+  entrada                                       b =    0.072  EE =  0.008  p = 6.92e-18
+  te                                            b =    0.418  EE =  0.024  p = 1.8e-67
+
+modelo_conjunto: n = 945, R² = 0.88, R² aj = 0.879, RMSE = 0.9 °C, efecto de +1 DE: {'entrada': 0.67, 'te': 2.04}
+  Intercept                                     b =    8.285  EE =  0.188  p = 0.0
+  C(zona)[T.P2]                                 b =    0.565  EE =  0.108  p = 1.71e-07
+  C(zona)[T.P3]                                 b =    1.085  EE =  0.139  p = 6.08e-15
+  C(horario, Treatment('Mañana'))[T.Noche]      b =    0.849  EE =  0.140  p = 1.43e-09
+  C(horario, Treatment('Mañana'))[T.Tarde]      b =    0.472  EE =  0.309  p = 0.126
+  entrada                                       b =    0.070  EE =  0.007  p = 3.07e-25
+  te                                            b =    0.358  EE =  0.020  p = 1.22e-73
+
+% de lecturas con Top >= 18 °C: {'total': 7.4, 'Mañana': 0.0, 'Noche': 0.2, 'Tarde': 22.0}
+Medias por horario: {'Mañana': {'top': 11.66, 'te': 2.32, 'entrada': 26.6}, 'Noche': {'top': 14.31, 'te': 6.39, 'entrada': 30.77}, 'Tarde': {'top': 16.89, 'te': 14.59, 'entrada': 31.79}}

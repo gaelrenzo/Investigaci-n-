@@ -1,26 +1,23 @@
-<section id="recomendaciones">
-<p class="eyebrow">Consideraciones y recomendaciones</p>
-<h2>Qué tener en cuenta y qué sigue</h2>
+<section id="recomendaciones" class="roomy">
+<p class="who">9 · Expone Aquiles</p><p class="eyebrow">Recomendaciones · sustentadas en los datos</p>
+<h2>De lo simple a lo más complejo</h2>
 <div class="cols">
 <div>
-<h3>Consideraciones</h3>
+<h3>Simple y barato</h3>
 <ul class="plain">
-<li>E2 duró solo 3 días (27 bloques).</li>
-<li>Etapas sucesivas: no se controlan radiación solar ni viento.</li>
-<li>Globo de 40 mm: incertidumbre de Top de unos ±0,6 °C.</li>
-<li>Una sola vivienda y una sola forma de operar el sistema.</li>
+<li><strong>Sellar la puerta</strong> con burletes, umbral y cortina: el piso junto a ella está 9,3 °C más frío que el centro.</li>
+<li><strong>Encender antes de las 05:00</strong> o dejar un régimen continuo bajo: en la mañana ninguna lectura llega a 18 °C (media 11,7 °C).</li>
 </ul>
 </div>
 <div>
-<h3>Recomendaciones</h3>
+<h3>Más complejo</h3>
 <ul class="plain">
-<li><strong>El aislamiento del techo es insignificante:</strong> no aisló nada medible (−0,07 °C; p = 0,81; η² = 0,00). Es un gasto innecesario.</li>
-<li>Encender antes del amanecer o mantener un funcionamiento continuo y bajo.</li>
-<li>Subir la temperatura del agua de ingreso, hoy de 29,6 °C en promedio.</li>
-<li>Agregar un control automático (por ejemplo, PID) de la temperatura del agua. No formó parte de este estudio.</li>
+<li><strong>Puerta aislada</strong> y revisar si el serpentín cubre la zona de la puerta.</li>
+<li><strong>Control automático de Tw según Te</strong> (compensación climática o PID): Te pesa 3 veces más que Tw. No se evaluó en este estudio.</li>
 </ul>
 </div>
 </div>
-<p class="note">Trabajo independiente: no usa datos ni resultados de los otros trabajos (sintonía PID de un motor DC y superficie de respuesta). El control se recomienda aquí, pero no se evaluó.</p>
-<aside>Recalcar que el dinero rinde en el piso radiante (+3,30 °C), no en el aislante del techo. Otras mejoras para las próximas mediciones: medir las zonas al mismo tiempo o rotar su orden, alargar la etapa con aislante, alternar días con y sin sistema en el mismo mes, medir con un globo de 150 mm, y medir velocidad del aire, radiación solar, caudal y consumo de la caldera. El trabajo de sintonía PID es un tema aparte: aquí el control solo se propone como mejora futura.</aside>
+<p class="note">Subir el agua solo no basta: 10 °C más de agua dan 0,7 °C más adentro.</p>
+<p class="source">Fuente: HORARIOS_DATOS_CONSISTEMA_2_semanas.xlsx · analisis/analisis_temperatura_con_sistema.py</p>
+<aside>Con estos números, las recomendaciones van de lo simple a lo complejo. Lo más barato es sellar la puerta, con burletes, un umbral y una cortina, porque ahí el piso está 9 grados más frío. También encender antes de las cinco o dejar el sistema en régimen bajo continuo, porque en la madrugada no se llega a 18 grados. Lo más complejo es poner una puerta aislada, revisar si el serpentín llega a esa zona y automatizar la temperatura del agua según el clima. Eso último lo proponemos, pero no lo evaluamos.</aside>
 </section>

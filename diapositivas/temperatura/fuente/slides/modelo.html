@@ -1,15 +1,16 @@
-<section id="modelo" class="alt">
-<p class="eyebrow">Modelo de regresión</p>
-<h2>Dos indicadoras separan el aislante del piso</h2>
-<div class="card">
-<p class="tag">Regresión lineal múltiple, 216 bloques (referencia: mañana)</p>
-<p class="eq">T_op = 9,00 − 0,07 A + 3,30 P + 0,289 T_ext + 2,87 Tarde + 1,63 Noche</p>
-<p class="eq sm">A = aislante (1 en E2 y E3) · P = piso (1 en E3) · T_ext = temperatura exterior, °C</p>
+<section id="modelo">
+<p class="who">4 · Expone Renzo</p><p class="eyebrow">Modelo matemático · las dos semanas juntas</p>
+<h2>Top se explica con el agua, el clima, la zona y la hora</h2>
+<div class="card" style="flex:none">
+<p class="tag">Regresión lineal múltiple · n = 945 · R² = 0,880 · error típico 0,90 °C</p>
+<p class="eq">Top = 8,29 + 0,070 Tw + 0,358 Te + 0,57 P2 + 1,09 P3 + 0,85 Noche + 0,47 Tarde</p>
+<p class="eq sm">Tw = agua de entrada, °C · Te = Top exterior, °C · P2, P3, Noche, Tarde = 1 o 0 (referencia: P1, mañana)</p>
 </div>
-<div class="cards">
-<div class="card"><p class="num">0,863</p><p>R² ajustado: el modelo explica el 86,3 % de la variación</p></div>
-<div class="card"><p class="num">271,2</p><p>F del modelo, p &lt; 0,001</p></div>
-<div class="card"><p class="num">1,37</p><p>Durbin–Watson con bloques (0,24 con lecturas sueltas)</p></div>
+<div class="cols">
+<div><pre class="code">m = smf.ols("top ~ entrada + te + C(zona) + C(horario)", data=d)
+r = m.fit(cov_type="HAC", cov_kwds={"maxlags": 3})</pre></div>
+<div><p class="note">Todos los términos son significativos (p &lt; 0,001), salvo Tarde (p = 0,126). Los errores son de Newey–West porque las lecturas cada 5 minutos no son independientes.</p></div>
 </div>
-<aside>El modelo descuenta la temperatura exterior y el horario. El coeficiente de Aislante mide E2 − E1; el de Piso mide E3 − E2. Se reportan también intervalos robustos de Newey–West con 3 rezagos.</aside>
+<p class="source">Fuente: HORARIOS_DATOS_CONSISTEMA_2_semanas.xlsx · analisis/analisis_temperatura_con_sistema.py</p>
+<aside>Este es el modelo matemático. La temperatura operativa interior depende de la temperatura del agua de entrada, de la exterior, de la zona donde se mide y del horario. Explica el 88 % de la variación con un error típico de 0,9 grados. Aquí está el código: es una regresión en Python con errores de Newey-West, porque las lecturas cada cinco minutos se parecen entre sí y eso infla la significancia si no se corrige. Todo sale significativo menos el término de la tarde.</aside>
 </section>

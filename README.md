@@ -38,6 +38,10 @@ Experimento por simulación: diseño factorial 2³ (Kp, Ki, Kd) con réplicas y 
 
 `pdf/Resolucion_grupo_problemas_MSOP.pdf` (pendiente de subir).
 
+### Temperatura interior con piso radiante (trabajo aparte)
+
+`analisis/analisis_temperatura_con_sistema.py` analiza las dos semanas del Excel `proyecto_octave/datos/HORARIOS_DATOS_CONSISTEMA_2_semanas.xlsx` (puntos del piso, interior frente a exterior, un modelo por semana y uno conjunto, confort). Resultados en `analisis/resultados_temperatura_con_sistema.txt` y `.json`; diapositivas en `diapositivas/temperatura/`.
+
 ## Diapositivas
 
 En `diapositivas/` (ver su `README.md`). Para verlas, abre `presentacion.html` en el navegador; flechas ← → o clic para avanzar. Para PDF: Imprimir → Guardar como PDF.

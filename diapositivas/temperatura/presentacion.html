@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Efecto del piso radiante en la temperatura operativa</title>
+<title>Temperatura interior con piso radiante</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap">
 <style>
@@ -81,218 +81,202 @@ ol.steps{margin:0;padding-left:48px;font-size:32px;line-height:1.45;display:flex
 .cols>div{flex:1;display:flex;flex-direction:column;gap:24px}
 ul.plain{margin:0;padding-left:36px;font-size:28px;line-height:1.45;color:var(--muted);display:flex;flex-direction:column;gap:14px}
 
+
+.who{position:absolute;right:128px;top:64px;font-size:22px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--muted);border:2px solid var(--line);border-radius:999px;padding:8px 20px}
+.dark .who,.accent .who{color:var(--soft);border-color:rgba(255,255,255,.3)}
+pre.code{margin:0;background:#18242B;color:#E4ECEA;font:22px/1.5 'DejaVu Sans Mono',Consolas,monospace;padding:24px 28px;border-radius:12px;white-space:pre-wrap}
+section .source{font-size:20px}
+
+.who{position:absolute;right:128px;top:64px;font-size:22px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--muted);border:2px solid var(--line);border-radius:999px;padding:8px 20px}
+.dark .who,.accent .who{color:var(--soft);border-color:rgba(255,255,255,.3)}
+pre.code{margin:0;background:#18242B;color:#E4ECEA;font:22px/1.5 'DejaVu Sans Mono',Consolas,monospace;padding:24px 28px;border-radius:12px;white-space:pre-wrap}
+section .source{font-size:20px}
+.accent .source{color:#DDEFEA}
+.roomy ul.plain{font-size:34px;gap:22px}
+.roomy h3{font-size:36px}
 </style></head><body>
 <div id="stage">
-<section id="cover" class="dark" data-transition="fade">
-<p class="eyebrow">Metodología de la Investigación · FIMES · UNA Puno</p>
+<section id="cover" class="dark">
+<p class="who">1 · Expone Renzo</p><p class="eyebrow">Metodología de la Investigación · FIMES · UNA Puno</p>
 <div class="spacer"></div>
-<h1>Efecto del piso radiante con aislamiento en el techo sobre la temperatura interior</h1>
-<p class="lead">Vivienda de la región Puno, 2026 · regresión lineal y ANOVA sobre tres etapas de medición</p>
+<h1>Temperatura interior con piso radiante: lo que dicen dos semanas de datos</h1>
+<p class="lead">1215 lecturas de campo, del 11 al 25 de septiembre de 2026, con el sistema encendido</p>
 <div class="spacer"></div>
 <div class="meta">
-<div><p class="k">Autores</p><p class="v">Ramos Yapo, Aquiles Taylor<br>Mamani Galindo, Renzo Gabriel</p></div>
+<div><p class="k">Expositores</p><p class="v">Mamani Galindo, Renzo Gabriel (1–5)<br>Ramos Yapo, Aquiles Taylor (6–10)</p></div>
 <div><p class="k">Docente</p><p class="v">Ing. Salinas Mena, Mateo Alejandro</p></div>
 <div><p class="k">Fecha</p><p class="v">Puno, diciembre de 2026</p></div>
 </div>
-<aside class="notes">Presentar el tema: cuánto calienta un piso radiante una vivienda altoandina y qué aporta el aislamiento del techo. Se midió en la misma vivienda en tres etapas sucesivas.</aside>
+<aside class="notes">Buenos días. Presentamos cómo se comporta la temperatura interior de una vivienda de Puno con calefacción por piso radiante. Usamos solo los datos de campo: 1215 lecturas tomadas durante dos semanas de septiembre con el sistema encendido. Vamos a responder tres preguntas: qué variables explican la temperatura interior, dónde se pierde calor y qué conviene hacer. Yo expongo los datos y el modelo; Aquiles, los resultados y las recomendaciones.</aside>
 </section>
 
-<section id="problema">
-<p class="eyebrow">Planteamiento</p>
-<h2>¿Cuánto calienta el piso radiante?</h2>
-<div class="cols">
-<div>
-<div class="card"><p class="tag">Objetivo general</p><p>Determinar el efecto de un sistema de calefacción por piso radiante, con aislamiento en el techo, sobre la temperatura operativa interior de una vivienda de Puno.</p></div>
-<div class="card"><p class="tag">Hipótesis general</p><p>El sistema eleva de forma significativa la temperatura operativa, a igual temperatura exterior y horario.</p></div>
-</div>
-<div>
-<h3>Objetivos específicos</h3>
-<ul class="plain">
-<li>OE1: efecto del aislante en el techo, sin calefacción.</li>
-<li>OE2: efecto del piso radiante, descontando clima y horario.</li>
-<li>OE3: factor de mayor influencia sobre la temperatura.</li>
-<li>OE4: proporción del tiempo con 18 °C o más.</li>
-</ul>
-</div>
-</div>
-<aside class="notes">La pregunta es práctica: las heladas afectan cada año a familias altoandinas, y saber cuánto calienta el piso y qué aporta el aislante ayuda a decidir qué instalar y cómo operarlo. 18 °C es el mínimo que recomienda la OMS para el interior de las viviendas.</aside>
-</section>
-
-<section id="sistema" class="alt">
-<p class="eyebrow">El sistema estudiado</p>
-<h2>Caldera, serpentín y aislante en el techo</h2>
+<section id="datos">
+<p class="who">2 · Expone Renzo</p><p class="eyebrow">Datos y sistema</p>
+<h2>Tres horarios, tres zonas y tres puntos del piso</h2>
 <div class="split">
-<div class="figure"><img src="img/corte_lateral.png" alt="Corte lateral de la vivienda con caldera, serpentín del piso radiante, aislante del techo y ubicación de los sensores" width="860" height="580"></div>
+<div class="figure"><img src="img/corte_lateral.png" alt="Corte lateral de la vivienda con caldera, serpentín del piso radiante y ubicación de los sensores" width="820" height="540"></div>
 <div>
-<p class="body">Una caldera calienta agua que recorre un serpentín bajo el piso de la habitación.</p>
-<p class="body">Un medidor TM-288 registra aire, globo y humedad, y recorre tres puntos: P1, P2 y P3.</p>
-<p class="body">Sensores en el piso interior (A y AB), en el piso exterior (B) y en la caldera y las tuberías.</p>
-</div>
-</div>
-<aside class="notes">Los elementos con línea punteada del esquema están deducidos de los datos o por confirmar en campo, como la ubicación del sensor AB y de la caldera. La temperatura operativa sale de las fórmulas de ISO 7726 con aire y globo.</aside>
-</section>
-
-<section id="etapas" class="foot">
-<p class="eyebrow">Método</p>
-<h2>Tres etapas sucesivas en la misma vivienda</h2>
 <table class="tight">
-<tr><th>Etapa</th><th>Fechas (2026)</th><th>Aislante en techo</th><th>Piso radiante</th><th>Bloques</th></tr>
-<tr><td>E1</td><td>10 al 16 de agosto</td><td>No</td><td>No</td><td>63</td></tr>
-<tr><td>E2</td><td>24 al 26 de agosto</td><td>Sí</td><td>No</td><td>27</td></tr>
-<tr><td class="hi">E3</td><td>11 al 24 de setiembre</td><td>Sí</td><td class="hi">Sí</td><td>126</td></tr>
+<tr><th>Qué se midió</th><th>Detalle</th></tr>
+<tr><td>Horarios</td><td>05:00–07:00 · 12:30–14:30 · 20:00–22:00</td></tr>
+<tr><td>Cada 5 min</td><td>Aire, globo y Top interior en P1, P2 y P3</td></tr>
+<tr><td>Agua</td><td>Entrada al serpentín (Tw), salida y caldera</td></tr>
+<tr><td>Piso</td><td>Centro, extremo y junto a la puerta</td></tr>
+<tr><td>Exterior</td><td>Top exterior (Te)</td></tr>
 </table>
-<div class="cards">
-<div class="card"><p class="num">3 × 2 h</p><p>sesiones diarias: 05:00, 12:30 y 20:00</p></div>
-<div class="card"><p class="num">1800</p><p>lecturas, una cada 5 minutos</p></div>
-<div class="card"><p class="num">216</p><p>bloques de zona × sesión, para que los datos sean independientes</p></div>
+<p class="note">Semana 1: 567 lecturas · Semana 2: 648 lecturas</p>
 </div>
-<p class="source">Diseño cuasiexperimental de series de tiempo con intervenciones sucesivas. E3 − E2 mide el piso; E2 − E1, el aislante.</p>
-<aside class="notes">Con las lecturas cada 5 minutos, el Durbin–Watson da 0,24: hay dependencia fuerte. Por eso se promedia cada zona en cada sesión (bloque). Se recortó la ventana de E3 para que las tres etapas cubran las mismas horas.</aside>
-</section>
-
-<section id="sesion" class="alt foot">
-<p class="eyebrow">Cómo opera el sistema</p>
-<h2>El piso sube por escalones con cada descarga</h2>
-<div class="figure"><img src="img/comp_un_dia_E3.png" alt="Un día de E3: temperatura operativa, piso A y temperatura exterior en las tres sesiones" width="1500" height="549"></div>
-<p class="source">La caldera trabaja en ciclos de 25 minutos. Por sesión, el piso A gana unos 5,5 °C y la temperatura operativa sube 0,7 a 2,4 °C.</p>
-<aside class="notes">Día 12 de setiembre de 2026. El sistema se enciende al empezar cada sesión: a las 05:00 la caldera arranca fría, por eso la mañana sigue siendo la más fría. Dentro de la sesión, la temperatura operativa sube 2,4 °C en la mañana, 1,7 °C en la noche y 0,7 °C en la tarde.</aside>
-</section>
-
-<section id="perfiles">
-<p class="eyebrow">Datos</p>
-<h2>Con el piso, el interior está más templado</h2>
-<div class="figure"><img src="img/comp_perfiles.png" alt="Temperatura operativa interior y exterior por minuto de sesión en E1, E2 y E3" width="1300" height="562"></div>
-<aside class="notes">Líneas continuas: temperatura operativa interior; discontinuas: exterior. E3, en rojo, queda arriba en las tres sesiones aunque el exterior sea parecido. Medias de Top: E1 12,27 °C, E2 12,01 °C, E3 15,53 °C.</aside>
-</section>
-
-<section id="modelo" class="alt">
-<p class="eyebrow">Modelo de regresión</p>
-<h2>Dos indicadoras separan el aislante del piso</h2>
-<div class="card">
-<p class="tag">Regresión lineal múltiple, 216 bloques (referencia: mañana)</p>
-<p class="eq">T_op = 9,00 − 0,07 A + 3,30 P + 0,289 T_ext + 2,87 Tarde + 1,63 Noche</p>
-<p class="eq sm">A = aislante (1 en E2 y E3) · P = piso (1 en E3) · T_ext = temperatura exterior, °C</p>
 </div>
-<div class="cards">
-<div class="card"><p class="num">0,863</p><p>R² ajustado: el modelo explica el 86,3 % de la variación</p></div>
-<div class="card"><p class="num">271,2</p><p>F del modelo, p &lt; 0,001</p></div>
-<div class="card"><p class="num">1,37</p><p>Durbin–Watson con bloques (0,24 con lecturas sueltas)</p></div>
-</div>
-<aside class="notes">El modelo descuenta la temperatura exterior y el horario. El coeficiente de Aislante mide E2 − E1; el de Piso mide E3 − E2. Se reportan también intervalos robustos de Newey–West con 3 rezagos.</aside>
+<p class="source">Fuente: HORARIOS_DATOS_CONSISTEMA_2_semanas.xlsx · analisis/analisis_temperatura_con_sistema.py</p>
+<aside class="notes">Este es el sistema: una caldera calienta agua que recorre un serpentín bajo el piso. Medimos en tres horarios por día: madrugada, mediodía y noche. Cada cinco minutos registramos la temperatura del aire, la del globo y la temperatura operativa en tres zonas de la habitación, P1, P2 y P3. También la temperatura del agua que entra al serpentín, la del exterior y la del piso en tres puntos: centro, extremo y junto a la puerta. Son dos tomas de datos, una por semana, con 567 y 648 lecturas.</aside>
 </section>
 
-<section id="efectos">
-<p class="eyebrow">Resultados · efecto de cada cambio</p>
-<h2>El piso suma 3,3 °C; el aislante solo, nada detectable</h2>
-<div class="cards">
-<div class="card"><p class="tag">Piso radiante (E3 − E2)</p><p class="num">+3,30 °C</p><p>IC 95 %: 2,79 a 3,81. p &lt; 0,001. Significativo.</p></div>
-<div class="card"><p class="tag">Aislante solo (E2 − E1)</p><p class="num red">−0,07 °C</p><p>IC 95 %: −0,61 a 0,48. p = 0,81. No se detectó efecto.</p></div>
-<div class="card"><p class="tag">Sistema completo (E3 − E1)</p><p class="num">+3,23 °C</p><p>IC 95 %: 2,87 a 3,60. p &lt; 0,001. Significativo.</p></div>
-</div>
-<p class="note">El piso calienta sobre todo por radiación: la temperatura radiante sube 3,84 °C y la del aire 2,76 °C. El piso interior A sube 9,15 °C; el exterior B, solo 0,85 °C.</p>
-<aside class="notes">Todo a igual temperatura exterior y horario. El piso B funciona como control: confirma que la subida del piso A se debe al sistema y no al clima. E2 duró solo 3 días, así que no se puede descartar un efecto del aislante menor a medio grado.</aside>
-</section>
-
-<section id="rectas" class="alt">
-<p class="eyebrow">Resultados · medias y rectas del modelo</p>
-<h2>E1 y E2 coinciden; E3 queda unos 3 °C arriba</h2>
-<div class="figure"><img src="img/etapas_modelo.png" alt="Izquierda: medias de Top por etapa y horario. Derecha: rectas del modelo para E1, E2 y E3 frente a la temperatura exterior" width="1560" height="552"></div>
-<aside class="notes">Izquierda: E3 está arriba en mañana, tarde y noche. Derecha: las rectas de E1 y E2 casi se superponen y la de E3 es paralela, unos 3,3 °C más arriba. La pendiente frente a la temperatura exterior es igual en las tres etapas (p = 0,36).</aside>
-</section>
-
-<section id="influencia">
-<p class="eyebrow">Resultados · qué influye más</p>
-<h2>El piso radiante es el factor de mayor peso</h2>
-<table>
-<tr><th>Factor</th><th>η² parcial</th><th>β estandarizado</th></tr>
-<tr><td class="hi">Piso radiante</td><td class="hi">0,44</td><td class="hi">0,50</td></tr>
-<tr><td>Temperatura exterior</td><td>0,20</td><td>0,44</td></tr>
-<tr><td>Horario</td><td>0,19</td><td>—</td></tr>
-<tr><td>Aislante en el techo</td><td class="lo">0,00, sin influencia</td><td>—</td></tr>
-</table>
-<div class="cards">
-<div class="card"><p class="tag">Con el clima</p><p>El efecto del piso no cambia con la temperatura exterior: las rectas son paralelas (p = 0,44).</p></div>
-<div class="card"><p class="tag">Con la hora</p><p>Rinde algo más de noche: 3,89 °C, frente a 3,12 en la mañana y 2,90 en la tarde (p = 0,036).</p></div>
-</div>
-<aside class="notes">η² parcial y β estandarizado no son una prueba formal: se usan para ordenar la importancia de cada factor. La interacción piso × horario es significativa por poco.</aside>
-</section>
-
-<section id="hipotesis" class="alt">
-<p class="eyebrow">Contraste de hipótesis · α = 0,05</p>
-<h2>Se rechaza H₀ para la hipótesis general</h2>
+<section id="exterior" class="alt">
+<p class="who">3 · Expone Renzo</p><p class="eyebrow">Resultado 1 · interior frente a exterior</p>
+<h2>Adentro está 6,5 °C más caliente que afuera</h2>
+<div class="split">
+<div class="figure"><img src="img/temp_horario.png" alt="Temperatura operativa interior y exterior media por horario, con la línea de 18 grados" width="800" height="480"></div>
+<div>
+<div class="card"><p class="tag">Diferencia media (pareada, n = 1215)</p><p class="num">+6,52 °C</p><p>IC 95 %: 6,31 a 6,74 · p &lt; 0,001</p></div>
 <table class="tight">
-<tr><th>Hipótesis</th><th>Estadístico</th><th>Decisión</th></tr>
-<tr><td>HE1: el aislante solo eleva Top</td><td>t = −0,24; p = 0,81</td><td class="lo">No se rechaza H₀</td></tr>
-<tr><td>HE2: el piso eleva Top</td><td>t = 12,82; p &lt; 0,0001</td><td class="hi">Se rechaza H₀</td></tr>
-<tr><td>HE3: el piso es el factor de mayor influencia</td><td>η² parcial 0,44</td><td class="hi">Los datos la respaldan</td></tr>
-<tr><td>General: el sistema completo eleva Top</td><td>t = 17,42; p &lt; 0,0001</td><td class="hi">Se rechaza H₀</td></tr>
+<tr><th>Horario</th><th>Interior</th><th>Exterior</th><th>Diferencia</th></tr>
+<tr><td>Mañana</td><td>11,66</td><td>2,32</td><td class="hi">+9,35</td></tr>
+<tr><td>Tarde</td><td>16,89</td><td>14,59</td><td>+2,30</td></tr>
+<tr><td>Noche</td><td>14,31</td><td>6,39</td><td class="hi">+7,92</td></tr>
 </table>
-<p class="note">Con el sistema completo, la temperatura operativa es 3,23 °C mayor que en E1, a igual clima y horario.</p>
-<aside class="notes">HE3 no tiene prueba formal: se evalúa con η² parcial y β estandarizado. Casi todo el aumento del sistema completo viene del piso radiante.</aside>
+</div>
+</div>
+<p class="source">Fuente: HORARIOS_DATOS_CONSISTEMA_2_semanas.xlsx · analisis/analisis_temperatura_con_sistema.py</p>
+<aside class="notes">Primer resultado. En promedio, la temperatura operativa interior es 6,5 grados mayor que la exterior, con un intervalo de confianza muy estrecho. La diferencia es mayor de madrugada, más de 9 grados, porque afuera hace 2 grados. Pero ojo: aunque la diferencia es grande, en la mañana el interior se queda en 11,7 grados, lejos del confort. En la tarde la diferencia es pequeña porque afuera ya hace calor.</aside>
+</section>
+
+<section id="modelo">
+<p class="who">4 · Expone Renzo</p><p class="eyebrow">Modelo matemático · las dos semanas juntas</p>
+<h2>Top se explica con el agua, el clima, la zona y la hora</h2>
+<div class="card" style="flex:none">
+<p class="tag">Regresión lineal múltiple · n = 945 · R² = 0,880 · error típico 0,90 °C</p>
+<p class="eq">Top = 8,29 + 0,070 Tw + 0,358 Te + 0,57 P2 + 1,09 P3 + 0,85 Noche + 0,47 Tarde</p>
+<p class="eq sm">Tw = agua de entrada, °C · Te = Top exterior, °C · P2, P3, Noche, Tarde = 1 o 0 (referencia: P1, mañana)</p>
+</div>
+<div class="cols">
+<div><pre class="code">m = smf.ols("top ~ entrada + te + C(zona) + C(horario)", data=d)
+r = m.fit(cov_type="HAC", cov_kwds={"maxlags": 3})</pre></div>
+<div><p class="note">Todos los términos son significativos (p &lt; 0,001), salvo Tarde (p = 0,126). Los errores son de Newey–West porque las lecturas cada 5 minutos no son independientes.</p></div>
+</div>
+<p class="source">Fuente: HORARIOS_DATOS_CONSISTEMA_2_semanas.xlsx · analisis/analisis_temperatura_con_sistema.py</p>
+<aside class="notes">Este es el modelo matemático. La temperatura operativa interior depende de la temperatura del agua de entrada, de la exterior, de la zona donde se mide y del horario. Explica el 88 % de la variación con un error típico de 0,9 grados. Aquí está el código: es una regresión en Python con errores de Newey-West, porque las lecturas cada cinco minutos se parecen entre sí y eso infla la significancia si no se corrige. Todo sale significativo menos el término de la tarde.</aside>
+</section>
+
+<section id="tomas" class="alt">
+<p class="who">5 · Expone Renzo</p><p class="eyebrow">Modelo por cada toma de datos</p>
+<h2>El modelo se repite en las dos semanas</h2>
+<table class="tight">
+<tr><th>Término</th><th>Semana 1: b (p)</th><th>Semana 2: b (p)</th></tr>
+<tr><td>Agua de entrada Tw</td><td>0,056 (&lt; 0,001)</td><td>0,072 (&lt; 0,001)</td></tr>
+<tr><td>Exterior Te</td><td class="hi">0,247 (&lt; 0,001)</td><td class="hi">0,418 (&lt; 0,001)</td></tr>
+<tr><td>Zona P2 frente a P1</td><td>0,62 (&lt; 0,001)</td><td>0,58 (&lt; 0,001)</td></tr>
+<tr><td>Zona P3 frente a P1</td><td>1,13 (&lt; 0,001)</td><td>1,13 (&lt; 0,001)</td></tr>
+<tr><td>Noche frente a mañana</td><td>1,40 (&lt; 0,001)</td><td>0,55 (0,002)</td></tr>
+<tr><td>Tarde frente a mañana</td><td>2,06 (&lt; 0,001)</td><td class="lo">−0,45 (0,235), no significativo</td></tr>
+<tr><td>n · R² · error típico</td><td>441 · 0,886 · 0,84 °C</td><td>504 · 0,899 · 0,84 °C</td></tr>
+</table>
+<p class="note">Agua, clima y zona salen significativos en las dos tomas; el efecto del horario cambia de una semana a otra.</p>
+<p class="source">Fuente: HORARIOS_DATOS_CONSISTEMA_2_semanas.xlsx · analisis/analisis_temperatura_con_sistema.py</p>
+<aside class="notes">Para no depender de un solo ajuste, repetimos el modelo en cada toma de datos. En las dos semanas salen significativos el agua, el clima y la zona, con coeficientes parecidos: la zona P3 está 1,1 grados más caliente que P1 en ambas. Lo que cambia es el horario: la tarde pesa en la primera semana y deja de ser significativa en la segunda. Con esto le paso la palabra a Aquiles, que explica qué significan estos números.</aside>
+</section>
+
+<section id="peso">
+<p class="who">6 · Expone Aquiles</p><p class="eyebrow">Resultado 2 · qué pesa más</p>
+<h2>El clima pesa tres veces más que el agua</h2>
+<div class="cards">
+<div class="card"><p class="tag">Exterior +1 desv. estándar (5,7 °C)</p><p class="num">+2,04 °C</p><p>de Top interior</p></div>
+<div class="card"><p class="tag">Agua +1 desv. estándar (9,6 °C)</p><p class="num">+0,67 °C</p><p>de Top interior</p></div>
+<div class="card"><p class="tag">Subir el agua 10 °C</p><p class="num red">+0,70 °C</p><p>0,070 °C por cada °C de agua</p></div>
+</div>
+<p class="note">Efecto de subir cada variable una desviación estándar, con los coeficientes del modelo conjunto (n = 945).</p>
+<p class="source">Fuente: HORARIOS_DATOS_CONSISTEMA_2_semanas.xlsx · analisis/analisis_temperatura_con_sistema.py</p>
+<aside class="notes">Gracias, Renzo. Para comparar variables con unidades distintas, medimos cuánto cambia la temperatura interior si cada una sube una desviación estándar. Si el exterior sube 5,7 grados, el interior gana 2 grados. Si el agua sube 9,6 grados, el interior gana apenas 0,7. Dicho de otro modo: calentar el agua 10 grados más solo da 0,7 grados adentro. La vivienda sigue mucho más al clima que a la caldera, y eso indica que se está perdiendo calor.</aside>
+</section>
+
+<section id="puerta" class="alt">
+<p class="who">7 · Expone Aquiles</p><p class="eyebrow">Resultado 3 · dónde se pierde el calor</p>
+<h2>Junto a la puerta el piso está 9,3 °C más frío</h2>
+<div class="split">
+<div class="figure"><img src="img/temp_puntos_piso.png" alt="Temperatura media del piso en el centro, el extremo y junto a la puerta, por horario" width="800" height="480"></div>
+<div>
+<table class="tight">
+<tr><th>Punto del piso</th><th>Media</th></tr>
+<tr><td>Centro</td><td>16,61 °C</td></tr>
+<tr><td>Extremo</td><td>14,73 °C</td></tr>
+<tr><td class="lo">Puerta</td><td class="lo">7,30 °C</td></tr>
+</table>
+<div class="card"><p class="tag">Centro − puerta (pareada, n = 1215)</p><p class="num red">9,31 °C</p><p>IC 95 %: 9,13 a 9,49 · p &lt; 0,001. Igual en las dos semanas: 9,3 y 9,3 °C.</p></div>
+</div>
+</div>
+<p class="source">Fuente: HORARIOS_DATOS_CONSISTEMA_2_semanas.xlsx · analisis/analisis_temperatura_con_sistema.py</p>
+<aside class="notes">Aquí está la pérdida. Comparamos los tres puntos del piso en las mismas lecturas. El centro está en 16,6 grados y el extremo en 14,7, pero junto a la puerta el piso baja a 7,3 grados. Son 9,3 grados de diferencia, con un intervalo de 9,1 a 9,5, y se repite en las dos semanas y en los tres horarios. La puerta es el punto más débil de la habitación: por ahí entra el frío o el serpentín no llega a esa zona.</aside>
 </section>
 
 <section id="confort" class="accent">
-<p class="eyebrow">¿Alcanza para el confort?</p>
+<p class="who">8 · Expone Aquiles</p><p class="eyebrow">Resultado 4 · ¿alcanza para el confort?</p>
 <div class="spacer"></div>
-<p class="statement">El piso mejora la vivienda, pero solo una de cada cuatro lecturas llega a 18 °C.</p>
+<p class="statement">Solo el 7,4 % de las lecturas llega a 18 °C, el mínimo que recomienda la OMS.</p>
 <div class="spacer"></div>
 <div class="gains">
-<div class="gain"><p class="k">Con piso: lecturas ≥ 18 °C</p><p class="v">24 %</p></div>
-<div class="gain"><p class="k">Sin piso ni aislante (E1)</p><p class="v">1,7 %</p></div>
-<div class="gain"><p class="k">Madrugada a 0 °C</p><p class="v">12,2 °C</p></div>
+<div class="gain"><p class="k">Mañana ≥ 18 °C</p><p class="v">0 %</p></div>
+<div class="gain"><p class="k">Tarde ≥ 18 °C</p><p class="v">22 %</p></div>
+<div class="gain"><p class="k">Noche ≥ 18 °C</p><p class="v">0,2 %</p></div>
 </div>
-<aside class="notes">18 °C es el mínimo que recomienda la OMS para el interior de las viviendas. En E1 fue 1,7 % y en E2 1,8 %. En una madrugada a 0 °C el modelo predice 12,2 °C con piso y aislante (intervalo de predicción 9,8 a 14,6), frente a 8,9 °C solo con el aislante.</aside>
+<p class="source">Fuente: HORARIOS_DATOS_CONSISTEMA_2_semanas.xlsx · analisis/analisis_temperatura_con_sistema.py</p>
+<aside class="notes">¿Y el confort? La OMS recomienda al menos 18 grados dentro de la vivienda. Con el sistema encendido, solo el 7,4 % de las lecturas llega a ese valor, y casi todas son de la tarde, cuando ayuda el sol. En la madrugada, ninguna lectura llega: es justo cuando más frío hace afuera y cuando el sistema recién se enciende.</aside>
 </section>
 
-<section id="conclusiones" class="alt">
-<p class="eyebrow">Conclusiones</p>
-<h2>Lo que muestran los datos</h2>
-<ol class="steps">
-<li>El sistema completo eleva la temperatura operativa en 3,23 °C, a igual clima y horario.</li>
-<li>El aislante del techo, solo y sin calefacción, no tuvo efecto detectable (−0,07 °C; p = 0,81): no aporta y es un gasto innecesario.</li>
-<li>El piso radiante suma 3,30 °C y calienta sobre todo por radiación; rinde más de noche.</li>
-<li>El piso es el factor de mayor influencia (η² parcial 0,44), seguido del clima y el horario.</li>
-<li>Con el sistema, el 24 % de las lecturas llega a 18 °C; la madrugada sigue fría.</li>
-</ol>
-<aside class="notes">Cada conclusión responde a un objetivo: la general y OE1 a OE4. La segunda se apoya en una etapa E2 de solo 3 días: el intervalo no descarta un efecto menor a medio grado, pero en la práctica el aislante no se notó. La quinta conecta con las recomendaciones: operado solo durante las sesiones, el sistema no alcanza el confort en la madrugada.</aside>
-</section>
-
-<section id="recomendaciones">
-<p class="eyebrow">Consideraciones y recomendaciones</p>
-<h2>Qué tener en cuenta y qué sigue</h2>
+<section id="recomendaciones" class="roomy">
+<p class="who">9 · Expone Aquiles</p><p class="eyebrow">Recomendaciones · sustentadas en los datos</p>
+<h2>De lo simple a lo más complejo</h2>
 <div class="cols">
 <div>
-<h3>Consideraciones</h3>
+<h3>Simple y barato</h3>
 <ul class="plain">
-<li>E2 duró solo 3 días (27 bloques).</li>
-<li>Etapas sucesivas: no se controlan radiación solar ni viento.</li>
-<li>Globo de 40 mm: incertidumbre de Top de unos ±0,6 °C.</li>
-<li>Una sola vivienda y una sola forma de operar el sistema.</li>
+<li><strong>Sellar la puerta</strong> con burletes, umbral y cortina: el piso junto a ella está 9,3 °C más frío que el centro.</li>
+<li><strong>Encender antes de las 05:00</strong> o dejar un régimen continuo bajo: en la mañana ninguna lectura llega a 18 °C (media 11,7 °C).</li>
 </ul>
 </div>
 <div>
-<h3>Recomendaciones</h3>
+<h3>Más complejo</h3>
 <ul class="plain">
-<li><strong>El aislamiento del techo es insignificante:</strong> no aisló nada medible (−0,07 °C; p = 0,81; η² = 0,00). Es un gasto innecesario.</li>
-<li>Encender antes del amanecer o mantener un funcionamiento continuo y bajo.</li>
-<li>Subir la temperatura del agua de ingreso, hoy de 29,6 °C en promedio.</li>
-<li>Agregar un control automático (por ejemplo, PID) de la temperatura del agua. No formó parte de este estudio.</li>
+<li><strong>Puerta aislada</strong> y revisar si el serpentín cubre la zona de la puerta.</li>
+<li><strong>Control automático de Tw según Te</strong> (compensación climática o PID): Te pesa 3 veces más que Tw. No se evaluó en este estudio.</li>
 </ul>
 </div>
 </div>
-<p class="note">Trabajo independiente: no usa datos ni resultados de los otros trabajos (sintonía PID de un motor DC y superficie de respuesta). El control se recomienda aquí, pero no se evaluó.</p>
-<aside class="notes">Recalcar que el dinero rinde en el piso radiante (+3,30 °C), no en el aislante del techo. Otras mejoras para las próximas mediciones: medir las zonas al mismo tiempo o rotar su orden, alargar la etapa con aislante, alternar días con y sin sistema en el mismo mes, medir con un globo de 150 mm, y medir velocidad del aire, radiación solar, caudal y consumo de la caldera. El trabajo de sintonía PID es un tema aparte: aquí el control solo se propone como mejora futura.</aside>
+<p class="note">Subir el agua solo no basta: 10 °C más de agua dan 0,7 °C más adentro.</p>
+<p class="source">Fuente: HORARIOS_DATOS_CONSISTEMA_2_semanas.xlsx · analisis/analisis_temperatura_con_sistema.py</p>
+<aside class="notes">Con estos números, las recomendaciones van de lo simple a lo complejo. Lo más barato es sellar la puerta, con burletes, un umbral y una cortina, porque ahí el piso está 9 grados más frío. También encender antes de las cinco o dejar el sistema en régimen bajo continuo, porque en la madrugada no se llega a 18 grados. Lo más complejo es poner una puerta aislada, revisar si el serpentín llega a esa zona y automatizar la temperatura del agua según el clima. Eso último lo proponemos, pero no lo evaluamos.</aside>
+</section>
+
+<section id="consideraciones" class="alt roomy">
+<p class="who">10 · Expone Aquiles</p><p class="eyebrow">Consideraciones</p>
+<h2>Qué pueden y qué no pueden decir estos datos</h2>
+<ul class="plain">
+<li>Todo es con el sistema encendido: no permite medir cuánto aporta el piso ni el aislamiento del techo, porque faltan las tomas sin piso y sin aislante.</li>
+<li>Las lecturas cada 5 minutos están correlacionadas: por eso se usan errores de Newey–West.</li>
+<li>Falta Tw en 270 lecturas de la zona P3: el modelo usa 945 de 1215.</li>
+<li>Una sola vivienda; la ubicación exacta de P1, P2 y P3 debe confirmarse en campo.</li>
+<li>Trabajo independiente: no usa datos ni resultados de los otros trabajos del curso (sintonía PID y superficie de respuesta).</li>
+</ul>
+<p class="source">Fuente: HORARIOS_DATOS_CONSISTEMA_2_semanas.xlsx · analisis/analisis_temperatura_con_sistema.py</p>
+<aside class="notes">Para cerrar, lo que estos datos no permiten decir. Todo se midió con el sistema encendido, así que no podemos cuantificar cuánto aporta el piso ni si el aislamiento del techo sirve: para eso hacen falta las tomas sin piso y sin aislante. Corregimos la dependencia entre lecturas con Newey-West. Faltan datos del agua en parte de la zona P3, y es una sola vivienda. Este trabajo es independiente de los otros del curso. Gracias; quedamos atentos a sus preguntas.</aside>
 </section>
 
 <section id="cierre" class="dark">
 <p class="eyebrow">Gracias</p>
 <div class="spacer"></div>
-<p class="statement">El piso radiante calienta 3,3 °C; el aislante del techo no aportó; para llegar al confort falta operarlo mejor.</p>
+<p class="statement">La vivienda sigue al clima más que a la caldera; el primer paso es cerrar la puerta al frío.</p>
 <div class="spacer"></div>
-<p class="lead">Preguntas · Ramos Yapo, Aquiles Taylor y Mamani Galindo, Renzo Gabriel</p>
-<aside class="notes">Cerrar con la idea central y abrir preguntas. Todo el análisis es reproducible: Python calcula cada número del informe a partir de los Excel de campo.</aside>
+<p class="lead">Preguntas · Mamani Galindo, Renzo Gabriel y Ramos Yapo, Aquiles Taylor</p>
+<aside class="notes">Diapositiva de preguntas: no suma tiempo de exposición.</aside>
 </section>
-
 </div>
 <div id="hud"></div>
 <script>

@@ -1,12 +1,12 @@
 # Diapositivas
 
-Presentaciones de los trabajos del curso (15 diapositivas cada una).
+Presentaciones de los trabajos del curso. Cada trabajo es independiente.
 
 | Carpeta | Tema |
 |---|---|
 | `robotica-pid/` | Sintonía PID de un motor DC como articulación robótica |
 | `optimizacion-msr/` | Optimización del piso radiante por superficie de respuesta |
-| `temperatura/` | Material complementario: efecto del aislante y del piso radiante en la temperatura interior |
+| `temperatura/` | Temperatura interior con piso radiante: 10 diapositivas (15 min, Renzo 1–5 y Aquiles 6–10) más una de preguntas; guion en `guion.md` |
 
 **Cómo verlas:** descarga la carpeta y abre `presentacion.html` en el navegador.
 Flechas ← → o clic para avanzar. Para PDF: Imprimir → Guardar como PDF.

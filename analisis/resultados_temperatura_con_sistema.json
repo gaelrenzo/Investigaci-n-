@@ -1,0 +1,364 @@
+{
+  "fuente": "proyecto_octave/datos/HORARIOS_DATOS_CONSISTEMA_2_semanas.xlsx",
+  "n_registros": 1215,
+  "piso": {
+    "semana_1": {
+      "medias": {
+        "centro": 15.99,
+        "extremo": 13.96,
+        "puerta": 6.72
+      },
+      "centro_menos_puerta": {
+        "n": 567,
+        "media_dif": 9.27,
+        "ic95": [
+          9.01,
+          9.54
+        ],
+        "t": 68.21,
+        "p": 3.36e-275
+      },
+      "extremo_menos_puerta": {
+        "n": 567,
+        "media_dif": 7.25,
+        "ic95": [
+          7.03,
+          7.46
+        ],
+        "t": 65.87,
+        "p": 1.45e-267
+      },
+      "centro_menos_extremo": {
+        "n": 567,
+        "media_dif": 2.02,
+        "ic95": [
+          1.91,
+          2.14
+        ],
+        "t": 33.36,
+        "p": 9.77e-136
+      }
+    },
+    "semana_2": {
+      "medias": {
+        "centro": 17.16,
+        "extremo": 15.39,
+        "puerta": 7.82
+      },
+      "centro_menos_puerta": {
+        "n": 648,
+        "media_dif": 9.35,
+        "ic95": [
+          9.1,
+          9.59
+        ],
+        "t": 74.78,
+        "p": 0.0
+      },
+      "extremo_menos_puerta": {
+        "n": 648,
+        "media_dif": 7.58,
+        "ic95": [
+          7.37,
+          7.78
+        ],
+        "t": 71.39,
+        "p": 5.68e-309
+      },
+      "centro_menos_extremo": {
+        "n": 648,
+        "media_dif": 1.77,
+        "ic95": [
+          1.68,
+          1.86
+        ],
+        "t": 39.78,
+        "p": 5.39e-176
+      }
+    },
+    "total": {
+      "medias": {
+        "centro": 16.61,
+        "extremo": 14.73,
+        "puerta": 7.3
+      },
+      "centro_menos_puerta": {
+        "n": 1215,
+        "media_dif": 9.31,
+        "ic95": [
+          9.13,
+          9.49
+        ],
+        "t": 101.23,
+        "p": 0.0
+      },
+      "extremo_menos_puerta": {
+        "n": 1215,
+        "media_dif": 7.42,
+        "ic95": [
+          7.27,
+          7.57
+        ],
+        "t": 96.99,
+        "p": 0.0
+      },
+      "centro_menos_extremo": {
+        "n": 1215,
+        "media_dif": 1.89,
+        "ic95": [
+          1.82,
+          1.96
+        ],
+        "t": 50.9,
+        "p": 1.99e-303
+      }
+    },
+    "por_horario": {
+      "Mañana": {
+        "centro": 12.89,
+        "extremo": 11.22,
+        "puerta": 3.81
+      },
+      "Noche": {
+        "centro": 17.56,
+        "extremo": 15.42,
+        "puerta": 7.78
+      },
+      "Tarde": {
+        "centro": 19.4,
+        "extremo": 17.54,
+        "puerta": 10.32
+      }
+    }
+  },
+  "interior_menos_exterior": {
+    "total": {
+      "n": 1215,
+      "media_dif": 6.52,
+      "ic95": [
+        6.31,
+        6.74
+      ],
+      "t": 59.46,
+      "p": 0.0
+    },
+    "Mañana": {
+      "n": 405,
+      "media_dif": 9.35,
+      "ic95": [
+        9.09,
+        9.61
+      ],
+      "t": 70.32,
+      "p": 1e-228
+    },
+    "Noche": {
+      "n": 405,
+      "media_dif": 7.92,
+      "ic95": [
+        7.66,
+        8.18
+      ],
+      "t": 60.3,
+      "p": 4.06e-204
+    },
+    "Tarde": {
+      "n": 405,
+      "media_dif": 2.3,
+      "ic95": [
+        2.16,
+        2.43
+      ],
+      "t": 33.49,
+      "p": 1.21e-118
+    }
+  },
+  "modelo_semana_1": {
+    "n": 441,
+    "r2": 0.886,
+    "r2_aj": 0.885,
+    "rmse": 0.84,
+    "coef": {
+      "Intercept": {
+        "b": 8.558,
+        "ee": 0.266,
+        "p": 5.34e-227
+      },
+      "C(zona)[T.P2]": {
+        "b": 0.623,
+        "ee": 0.142,
+        "p": 1.23e-05
+      },
+      "C(zona)[T.P3]": {
+        "b": 1.129,
+        "ee": 0.181,
+        "p": 4.56e-10
+      },
+      "C(horario, Treatment('Mañana'))[T.Noche]": {
+        "b": 1.4,
+        "ee": 0.209,
+        "p": 1.95e-11
+      },
+      "C(horario, Treatment('Mañana'))[T.Tarde]": {
+        "b": 2.057,
+        "ee": 0.536,
+        "p": 0.000124
+      },
+      "entrada": {
+        "b": 0.056,
+        "ee": 0.009,
+        "p": 9.4e-10
+      },
+      "te": {
+        "b": 0.247,
+        "ee": 0.032,
+        "p": 1.17e-14
+      }
+    },
+    "efecto_1de": {
+      "entrada": 0.55,
+      "te": 1.35
+    },
+    "de": {
+      "entrada": 9.68,
+      "te": 5.48,
+      "top": 2.49
+    }
+  },
+  "modelo_semana_2": {
+    "n": 504,
+    "r2": 0.899,
+    "r2_aj": 0.897,
+    "rmse": 0.84,
+    "coef": {
+      "Intercept": {
+        "b": 8.349,
+        "ee": 0.229,
+        "p": 2.77e-290
+      },
+      "C(zona)[T.P2]": {
+        "b": 0.582,
+        "ee": 0.139,
+        "p": 2.65e-05
+      },
+      "C(zona)[T.P3]": {
+        "b": 1.131,
+        "ee": 0.178,
+        "p": 1.97e-10
+      },
+      "C(horario, Treatment('Mañana'))[T.Noche]": {
+        "b": 0.545,
+        "ee": 0.18,
+        "p": 0.00245
+      },
+      "C(horario, Treatment('Mañana'))[T.Tarde]": {
+        "b": -0.445,
+        "ee": 0.375,
+        "p": 0.235
+      },
+      "entrada": {
+        "b": 0.072,
+        "ee": 0.008,
+        "p": 6.92e-18
+      },
+      "te": {
+        "b": 0.418,
+        "ee": 0.024,
+        "p": 1.8e-67
+      }
+    },
+    "efecto_1de": {
+      "entrada": 0.68,
+      "te": 2.46
+    },
+    "de": {
+      "entrada": 9.42,
+      "te": 5.89,
+      "top": 2.62
+    }
+  },
+  "modelo_conjunto": {
+    "n": 945,
+    "r2": 0.88,
+    "r2_aj": 0.879,
+    "rmse": 0.9,
+    "coef": {
+      "Intercept": {
+        "b": 8.285,
+        "ee": 0.188,
+        "p": 0.0
+      },
+      "C(zona)[T.P2]": {
+        "b": 0.565,
+        "ee": 0.108,
+        "p": 1.71e-07
+      },
+      "C(zona)[T.P3]": {
+        "b": 1.085,
+        "ee": 0.139,
+        "p": 6.08e-15
+      },
+      "C(horario, Treatment('Mañana'))[T.Noche]": {
+        "b": 0.849,
+        "ee": 0.14,
+        "p": 1.43e-09
+      },
+      "C(horario, Treatment('Mañana'))[T.Tarde]": {
+        "b": 0.472,
+        "ee": 0.309,
+        "p": 0.126
+      },
+      "entrada": {
+        "b": 0.07,
+        "ee": 0.007,
+        "p": 3.07e-25
+      },
+      "te": {
+        "b": 0.358,
+        "ee": 0.02,
+        "p": 1.22e-73
+      }
+    },
+    "efecto_1de": {
+      "entrada": 0.67,
+      "te": 2.04
+    },
+    "de": {
+      "entrada": 9.55,
+      "te": 5.7,
+      "top": 2.58
+    }
+  },
+  "pct_top_18": {
+    "total": 7.4,
+    "Mañana": 0.0,
+    "Noche": 0.2,
+    "Tarde": 22.0
+  },
+  "medias_horario": {
+    "Mañana": {
+      "top": 11.66,
+      "te": 2.32,
+      "entrada": 26.6
+    },
+    "Noche": {
+      "top": 14.31,
+      "te": 6.39,
+      "entrada": 30.77
+    },
+    "Tarde": {
+      "top": 16.89,
+      "te": 14.59,
+      "entrada": 31.79
+    }
+  },
+  "medias_zona": {
+    "P1": 13.38,
+    "P2": 14.36,
+    "P3": 15.05
+  },
+  "fechas": [
+    "2026-08-13",
+    "2026-09-25"
+  ]
+}
